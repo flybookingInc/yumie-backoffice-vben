@@ -1,7 +1,7 @@
 /**
  * 後台安全標頭（Firebase Hosting 的 firebase.json `headers`）。
  *
- * - CSP 先用 report-only：違規只回報到 /v2/csp-report（yumie_backend api），不擋。
+ * - CSP 先用 report-only：違規只回報到 /v2/csp-report?app=yumie-backoffice（yumie_backend api），不擋。
  *   觀察一兩週、補齊白名單後把 firebase.json 的
  *   Content-Security-Policy-Report-Only 改名成 Content-Security-Policy 即強制。
  * - index.html 有一段 vben 注入的 inline script（讀主題色），CSP 用 sha256 放行。
@@ -34,7 +34,7 @@ export const REQUIRED_CSP_DIRECTIVES = {
   'base-uri': "'self'",
   'frame-ancestors': "'none'",
   'object-src': "'none'",
-  'report-uri': '/v2/csp-report',
+  'report-uri': '/v2/csp-report?app=yumie-backoffice',
 };
 
 /**
