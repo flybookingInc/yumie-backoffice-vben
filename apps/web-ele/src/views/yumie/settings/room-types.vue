@@ -81,11 +81,12 @@ function resetForm(): void {
   formRef.value?.clearValidate();
 }
 
-async function load(): Promise<void> {
+/** `keepRows`：儲存／刪除後重抓時不清空表格，畫面才不會跳回最上面。 */
+async function load({ keepRows = false } = {}): Promise<void> {
   const hotelId = currentHotelId.value;
-  rows.value = [];
+  if (!keepRows) rows.value = [];
   if (!hotelId) return;
-  loading.value = true;
+  if (!keepRows) loading.value = true;
   try {
     const result = await roomTypesApi.list({ hotelId });
     if (currentHotelId.value !== hotelId) return;
@@ -137,7 +138,7 @@ async function save(): Promise<void> {
       ElMessage.success('房型已新增');
     }
     dialogOpen.value = false;
-    await load();
+    await load({ keepRows: true });
   } finally {
     saving.value = false;
   }
@@ -153,7 +154,7 @@ async function remove(row: RoomType): Promise<void> {
   try {
     await roomTypesApi.delete(row.id);
     ElMessage.success('房型已刪除');
-    await load();
+    await load({ keepRows: true });
   } catch {
     // request interceptor already toasts; swallow to avoid double notification
   }

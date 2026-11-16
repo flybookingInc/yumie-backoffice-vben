@@ -90,12 +90,18 @@ function resetForm(): void {
   formRef.value?.clearValidate();
 }
 
-async function load(): Promise<void> {
+/**
+ * 重新抓列表。`keepRows` 用在改狀態／儲存／刪除之後：不清空表格、不蓋 loading，
+ * 表格高度不會瞬間歸零，畫面就不會跳回最上面。切換旅館時才整個清空重抓。
+ */
+async function load({ keepRows = false } = {}): Promise<void> {
   const hotelId = currentHotelId.value;
-  rows.value = [];
-  roomTypes.value = [];
+  if (!keepRows) {
+    rows.value = [];
+    roomTypes.value = [];
+  }
   if (!hotelId) return;
-  loading.value = true;
+  if (!keepRows) loading.value = true;
   try {
     const [plans, rts] = await Promise.all([
       plansApi.list({ hotelId }),
@@ -170,7 +176,7 @@ async function save(): Promise<void> {
       ElMessage.success('方案已新增');
     }
     dialogOpen.value = false;
-    await load();
+    await load({ keepRows: true });
   } finally {
     saving.value = false;
   }
@@ -189,7 +195,7 @@ async function remove(row: Plan): Promise<void> {
   try {
     await plansApi.delete(row.id);
     ElMessage.success('方案已刪除');
-    await load();
+    await load({ keepRows: true });
   } catch {
     // request interceptor toasts errors already
   }
@@ -197,9 +203,10 @@ async function remove(row: Plan): Promise<void> {
 
 async function toggleStatus(row: Plan, enabled: boolean): Promise<void> {
   try {
-    await plansApi.updateStatus(row.id, enabled);
+    const res = await plansApi.updateStatus(row.id, enabled);
+    // 直接改這一列，不重抓整張表（重抓會讓畫面跳回最上面）
+    row.disable = res?.disable ?? !enabled;
     ElMessage.success(enabled ? '已啟用' : '已停售');
-    await load();
   } catch {
     // toast handled
   }
