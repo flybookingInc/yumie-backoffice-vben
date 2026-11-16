@@ -92,11 +92,12 @@ function resetForm(): void {
   formRef.value?.clearValidate();
 }
 
-async function load(): Promise<void> {
+/** `keepRows`：儲存／刪除後重抓時不清空表格，畫面才不會跳回最上面。 */
+async function load({ keepRows = false } = {}): Promise<void> {
   const hotelId = currentHotelId.value;
-  rows.value = [];
+  if (!keepRows) rows.value = [];
   if (!hotelId) return;
-  loading.value = true;
+  if (!keepRows) loading.value = true;
   try {
     const result = await partnersApi.list();
     if (currentHotelId.value !== hotelId) return;
@@ -149,7 +150,7 @@ async function save(): Promise<void> {
       ElMessage.success('合作夥伴已新增');
     }
     dialogOpen.value = false;
-    await load();
+    await load({ keepRows: true });
   } catch {
     // request interceptor 已 toast，避免重複通知
   } finally {
@@ -172,7 +173,7 @@ async function activate(row: Partner): Promise<void> {
   try {
     await partnersApi.update(row.code, partnerInputFromRow(row, true));
     ElMessage.success('合作夥伴已啟用');
-    await load();
+    await load({ keepRows: true });
   } catch {
     // request interceptor 已 toast
   }
@@ -182,7 +183,7 @@ async function deactivate(row: Partner): Promise<void> {
   try {
     await partnersApi.remove(row.code);
     ElMessage.success('合作夥伴已停用');
-    await load();
+    await load({ keepRows: true });
   } catch {
     // request interceptor 已 toast
   }
@@ -295,7 +296,7 @@ async function createAccount(): Promise<void> {
     } else {
       ElMessage.success('帳號已建立');
     }
-    await load();
+    await load({ keepRows: true });
   } catch {
     // interceptor toasted（email 重複/已存在等）
   } finally {
@@ -326,7 +327,7 @@ async function disableAccount(): Promise<void> {
   try {
     await partnerAccountApi.disable(target.code);
     ElMessage.success('登入帳號已停用');
-    await load();
+    await load({ keepRows: true });
     accountDialogOpen.value = false;
   } catch {
     // interceptor toasted
@@ -342,7 +343,7 @@ async function enableAccount(): Promise<void> {
   try {
     await partnerAccountApi.enable(target.code);
     ElMessage.success('登入帳號已啟用');
-    await load();
+    await load({ keepRows: true });
     accountDialogOpen.value = false;
   } catch {
     // interceptor toasted
