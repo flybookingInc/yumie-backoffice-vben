@@ -4,6 +4,8 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 
 ## [Unreleased]
 
+## [2026-11-29]
+
 ### Changed
 
 - 安全性：Content-Security-Policy 由「只回報」改為強制，不在白名單的來源會被瀏覽器擋下。白名單補上 Firebase 登入元件（apis.google.com、正式與測試的 firebaseapp.com）和 Google 連線偵測圖（cleardot.gif）；違規回報會附上被擋內容的片段（report-sample）。
