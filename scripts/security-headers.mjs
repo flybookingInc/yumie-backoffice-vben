@@ -1,9 +1,10 @@
 /**
  * 後台安全標頭（Firebase Hosting 的 firebase.json `headers`）。
  *
- * - CSP 先用 report-only：違規只回報到 /v2/csp-report?app=yumie-backoffice（yumie_backend api），不擋。
- *   觀察一兩週、補齊白名單後把 firebase.json 的
- *   Content-Security-Policy-Report-Only 改名成 Content-Security-Policy 即強制。
+ * - CSP 為強制（Content-Security-Policy）：違規會被擋，並回報到
+ *   /v2/csp-report?app=yumie-backoffice（yumie_backend api）。
+ *   要退回只回報，把 firebase.json 的 key 改成 Content-Security-Policy-Report-Only 再部署。
+ *   staging 與正式站共用這份標頭，frame-src 兩個 Firebase authDomain 都要放行。
  * - index.html 有一段 vben 注入的 inline script（讀主題色），CSP 用 sha256 放行。
  *   這段文字含版本號與 build mode，改版後雜湊會變：
  *   deploy-prod-hosting.mjs 部署前用 checkInlineScriptHashes() 比對，對不上就中止。
