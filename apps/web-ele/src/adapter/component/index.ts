@@ -33,17 +33,13 @@ import { defineAsyncComponent, defineComponent, h, ref } from 'vue';
 import { ApiComponent, globalShareState, IconPicker } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { ElNotification } from 'element-plus';
+import { ElButton, ElNotification } from 'element-plus';
 
 type ElTreeSelectSchemaProps = InstanceType<typeof ElTreeSelectType>['$props'];
 type ElTimePickerSchemaProps = InstanceType<typeof ElTimePickerType>['$props'];
 
-const ElButton = defineAsyncComponent(() =>
-  Promise.all([
-    import('element-plus/es/components/button/index'),
-    import('element-plus/es/components/button/style/css'),
-  ]).then(([res]) => res.ElButton),
-);
+// ElButton 不用非同步載入：彈窗的確認／取消按鈕（例如「新版本可用」）靠它。
+// 發新版後舊版的分包檔已不在主機上，非同步載入會失敗，按鈕就不見了。
 const ElCheckbox = defineAsyncComponent(() =>
   Promise.all([
     import('element-plus/es/components/checkbox/index'),
