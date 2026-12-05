@@ -7,6 +7,10 @@ export interface PlanListParams {
 }
 
 export const plansApi = {
+  /** PUT /v2/plans/:id/archive — 封存／復原（只限超級管理員） */
+  archive(id: string, archived: boolean) {
+    return requestClient.put<Plan>(`/plans/${id}/archive`, { archived });
+  },
   /** POST /v2/plans */
   create(data: PlanCreateInput) {
     return requestClient.post<Plan>('/plans', data);
