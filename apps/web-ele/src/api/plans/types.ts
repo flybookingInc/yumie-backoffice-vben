@@ -8,6 +8,10 @@
  * 直接改寫，由 P6.6 availability module 管理。
  */
 export interface Plan {
+  /** true = 已封存：強制停售、開關鎖住，只有超級管理員能復原 */
+  archived?: boolean;
+  archivedAt?: string;
+  archivedBy?: string;
   availability?: Record<string, boolean>;
   /** true = 停售 */
   disable: boolean;

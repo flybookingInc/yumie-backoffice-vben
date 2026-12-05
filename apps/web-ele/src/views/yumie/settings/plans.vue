@@ -6,6 +6,8 @@ import type { RoomType } from '#/api/room-types';
 
 import { computed, reactive, ref, watch } from 'vue';
 
+import { useUserStore } from '@vben/stores';
+
 import {
   ElButton,
   ElCard,
@@ -35,6 +37,13 @@ import { useHotelStore } from '#/store/hotel';
 defineOptions({ name: 'SettingsPlansPage' });
 
 const hotelStore = useHotelStore();
+const userStore = useUserStore();
+/** 封存／復原只開放超級管理員；後端也用 superAdminCheck 擋 */
+const isSuperAdmin = computed(
+  () => userStore.userInfo?.roles?.includes('superAdmin') === true,
+);
+/** 已封存的專案預設收起來，按「顯示已封存」才列出 */
+const showArchived = ref(false);
 
 const rows = ref<Plan[]>([]);
 const roomTypes = ref<RoomType[]>([]);
@@ -75,6 +84,20 @@ const rules: FormRules = {
 };
 
 const currentHotelId = computed(() => hotelStore.currentHotelId);
+const archivedCount = computed(
+  () => rows.value.filter((r) => r.archived === true).length,
+);
+/** 販售／停售中的在上面，封存的排最後 */
+const visibleRows = computed(() => {
+  const active = rows.value.filter((r) => r.archived !== true);
+  if (!showArchived.value) return active;
+  return [...active, ...rows.value.filter((r) => r.archived === true)];
+});
+const editingArchived = computed(
+  () =>
+    !!editingId.value &&
+    rows.value.find((r) => r.id === editingId.value)?.archived === true,
+);
 const roomTypeMap = computed(() => {
   const map: Record<string, RoomType> = {};
   for (const rt of roomTypes.value) map[rt.id] = rt;
@@ -198,6 +221,36 @@ async function remove(row: Plan): Promise<void> {
     await load({ keepRows: true });
   } catch {
     // request interceptor toasts errors already
+    // （還有未入住訂單時後端回「不能刪除，請改用封存」）
+  }
+}
+
+async function setArchived(row: Plan, archived: boolean): Promise<void> {
+  try {
+    await ElMessageBox.confirm(
+      archived
+        ? `封存「${row.planName}」？封存後會停售、開關鎖住，只有超級管理員能復原。舊訂單照常顯示這個專案名稱。`
+        : `復原「${row.planName}」？復原後仍是停售，要販售請再打開狀態開關。`,
+      archived ? '封存專案' : '復原專案',
+      {
+        cancelButtonText: '取消',
+        confirmButtonText: archived ? '封存' : '復原',
+        type: 'warning',
+      },
+    );
+  } catch {
+    return;
+  }
+  try {
+    const updated = await plansApi.archive(row.id, archived);
+    // 直接改這一列，不重抓整張表（重抓會讓畫面跳回最上面）
+    row.archived = updated?.archived ?? archived;
+    row.archivedAt = updated?.archivedAt;
+    row.archivedBy = updated?.archivedBy;
+    if (archived) row.disable = true;
+    ElMessage.success(archived ? '已封存' : '已復原（仍為停售）');
+  } catch {
+    // toast handled
   }
 }
 
@@ -237,13 +290,36 @@ watch(currentHotelId, () => void load(), { immediate: true });
             專案 —
             {{ hotelStore.currentHotelMeta?.hotelName ?? currentHotelId }}
           </span>
-          <ElButton type="primary" @click="openCreate">新增方案</ElButton>
+          <div class="flex items-center gap-3">
+            <ElCheckbox v-if="archivedCount > 0" v-model="showArchived">
+              顯示已封存（{{ archivedCount }}）
+            </ElCheckbox>
+            <ElButton type="primary" @click="openCreate">新增方案</ElButton>
+          </div>
         </div>
       </template>
-      <ElTable v-loading="loading" :data="rows" border row-key="id">
+      <ElTable
+        v-loading="loading"
+        :data="visibleRows"
+        :row-class-name="
+          ({ row }) => ((row as Plan).archived ? 'plan-archived-row' : '')
+        "
+        border
+        row-key="id"
+      >
         <ElTableColumn label="方案名稱" prop="planName" min-width="220">
           <template #default="{ row }">
-            <div>{{ (row as Plan).planName }}</div>
+            <div>
+              {{ (row as Plan).planName }}
+              <ElTag
+                v-if="(row as Plan).archived"
+                size="small"
+                type="info"
+                style="margin-left: 6px"
+              >
+                已封存
+              </ElTag>
+            </div>
             <div
               v-if="(row as Plan).sequence"
               style="font-size: 12px; color: #888"
@@ -300,15 +376,33 @@ watch(currentHotelId, () => void load(), { immediate: true });
         <ElTableColumn label="狀態" width="100" align="center">
           <template #default="{ row }">
             <ElSwitch
+              :disabled="(row as Plan).archived === true"
               :model-value="!(row as Plan).disable"
+              :title="
+                (row as Plan).archived ? '已封存，只有超級管理員能復原' : ''
+              "
               @change="(v) => toggleStatus(row as Plan, v as boolean)"
             />
           </template>
         </ElTableColumn>
-        <ElTableColumn label="操作" width="160" align="center" fixed="right">
+        <ElTableColumn
+          label="操作"
+          :width="isSuperAdmin ? 230 : 160"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <ElButton size="small" @click="openEdit(row as Plan)">
               編輯
+            </ElButton>
+            <ElButton
+              v-if="isSuperAdmin"
+              size="small"
+              :type="(row as Plan).archived ? 'success' : 'warning'"
+              plain
+              @click="setArchived(row as Plan, !(row as Plan).archived)"
+            >
+              {{ (row as Plan).archived ? '復原' : '封存' }}
             </ElButton>
             <ElPopconfirm
               cancel-button-text="取消"
@@ -452,6 +546,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
         <ElFormItem label="狀態">
           <ElSwitch
             v-model="form.disable"
+            :disabled="editingArchived"
             active-text="停售"
             inactive-text="販售中"
             inline-prompt
@@ -465,6 +560,9 @@ watch(currentHotelId, () => void load(), { immediate: true });
           >
             {{ form.disable ? '停售' : '販售中' }}
           </ElTag>
+          <span v-if="editingArchived" class="form-hint" style="margin-left: 8px">
+            已封存，只有超級管理員能復原
+          </span>
         </ElFormItem>
       </ElForm>
       <template #footer>
@@ -476,6 +574,10 @@ watch(currentHotelId, () => void load(), { immediate: true });
 </template>
 
 <style scoped>
+:deep(.plan-archived-row) {
+  color: var(--el-text-color-secondary);
+}
+
 .form-hint {
   font-size: 12px;
   color: var(--el-text-color-secondary);
