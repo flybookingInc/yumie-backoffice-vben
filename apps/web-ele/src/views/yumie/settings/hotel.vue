@@ -524,7 +524,7 @@ function onCoverDragEnd(): void {
 
         <ElTabPane label="頁面訊息" name="messages">
           <ElForm label-width="160" @submit.prevent>
-            <ElFormItem label="凸顯訊息 message">
+            <ElFormItem label="醒目公告">
               <ElInput
                 v-model="form.message"
                 type="textarea"
@@ -560,7 +560,7 @@ function onCoverDragEnd(): void {
             <ElFormItem label="Google 搜尋標題">
               <ElInput
                 v-model="form.hotelShortDescription"
-                placeholder="短描述 (meta title)"
+                placeholder="Google 搜尋結果顯示的標題"
               />
             </ElFormItem>
             <ElFormItem label="Google 搜尋內文">
@@ -568,7 +568,7 @@ function onCoverDragEnd(): void {
                 v-model="form.hotelDescription"
                 type="textarea"
                 :rows="3"
-                placeholder="完整說明 (meta description)"
+                placeholder="Google 搜尋結果標題下方的說明文字"
               />
             </ElFormItem>
             <ElFormItem label="旅館官網網址">
@@ -652,7 +652,7 @@ function onCoverDragEnd(): void {
             :closable="false"
             show-icon
             style="margin-bottom: 16px"
-            title="GTM 會在客人訂房頁執行程式，只能由 Yumie 管理員（superAdmin）設定。需要修改請聯絡管理員。"
+            title="GTM 會在客人訂房頁執行程式，只能由 Yumie 系統管理員設定。需要修改請聯絡管理員。"
             type="info"
           />
           <ElForm label-width="160" @submit.prevent>
@@ -674,7 +674,7 @@ function onCoverDragEnd(): void {
 
         <ElTabPane v-if="isSuperAdmin" label="會員" name="loyalty">
           <ElTag size="small" type="info" style="margin-bottom: 16px">
-            superAdmin only
+            只有管理員看得到
           </ElTag>
           <ElCard shadow="never" style="margin-bottom: 16px">
             <template #header>
@@ -795,7 +795,7 @@ function onCoverDragEnd(): void {
 
         <ElTabPane v-if="isSuperAdmin" label="第三方 PMS" name="pms">
           <ElTag size="small" type="info" style="margin-bottom: 16px">
-            superAdmin only
+            只有管理員看得到
           </ElTag>
           <ElCard shadow="never" style="margin-bottom: 16px">
             <template #header>靈知 PMS (Wise)</template>
@@ -836,7 +836,7 @@ function onCoverDragEnd(): void {
           <ElCard shadow="never">
             <div class="logo-grid">
               <div class="logo-field">
-                <div class="logo-field__label">桌面 Logo (hotelLogoUrl)</div>
+                <div class="logo-field__label">電腦版 Logo</div>
                 <ImageUpload
                   v-if="currentHotelId"
                   v-model="form.hotelLogoUrl"

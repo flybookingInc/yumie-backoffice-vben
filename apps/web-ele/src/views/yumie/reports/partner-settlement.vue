@@ -94,7 +94,7 @@ async function runSettlement(): Promise<void> {
     ElMessage.success(
       `已產生 ${result.settlements.length} 張結算單${
         result.skippedStale > 0
-          ? `，略過 ${result.skippedStale} 筆失效（已自動 void）`
+          ? `，略過 ${result.skippedStale} 筆失效（已自動作廢）`
           : ''
       }`,
     );
@@ -331,7 +331,7 @@ watch(
         max-height="420"
         row-key="orderId"
       >
-        <ElTableColumn label="訂單 ID" prop="orderId" min-width="180" />
+        <ElTableColumn label="訂單編號" prop="orderId" min-width="180" />
         <ElTableColumn label="入住日" prop="checkInDate" width="120" />
         <ElTableColumn label="金額" width="90" align="right">
           <template #default="{ row }">

@@ -213,7 +213,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
                 inline-prompt
                 @change="(v) => toggleAllEnable(v as boolean)"
               />
-              <ElTag size="small" type="info">superAdmin only</ElTag>
+              <ElTag size="small" type="info">只有管理員看得到</ElTag>
             </template>
             <template v-else>
               <ElTag size="small" :type="enableExtras ? 'success' : 'info'">
@@ -330,7 +330,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
           </div>
           <div v-else class="form-hint">建立加購商品後即可上傳圖片</div>
         </ElFormItem>
-        <ElFormItem label="排序 order">
+        <ElFormItem label="排序（數字小的排前面）">
           <ElInput
             v-model="form.order"
             placeholder="（選填，數字字串，影響列表排序）"

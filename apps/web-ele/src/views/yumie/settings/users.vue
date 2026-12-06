@@ -58,8 +58,8 @@ function blankForm() {
 const form = reactive<ReturnType<typeof blankForm>>(blankForm());
 
 const ruleOptions: { label: string; value: HotelUserRule }[] = [
-  { label: '旅館管理者 (admin)', value: 'admin' },
-  { label: '超級管理者 (superAdmin)', value: 'superAdmin' },
+  { label: '旅館主管', value: 'admin' },
+  { label: '系統管理員（可看所有旅館）', value: 'superAdmin' },
 ];
 
 const baseRules: FormRules = {
@@ -223,7 +223,7 @@ onMounted(load);
           <span>
             帳號列表 ({{ rows.length }})
             <ElTag size="small" type="info" style="margin-left: 8px">
-              superAdmin only
+              只有管理員看得到
             </ElTag>
           </span>
           <ElButton type="primary" @click="openCreate">新增帳號</ElButton>
@@ -249,7 +249,7 @@ onMounted(load);
             </ElTag>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="旅館別 hotelGroup" min-width="280">
+        <ElTableColumn label="可管理的旅館" min-width="280">
           <template #default="{ row }">
             <ElSpace v-if="(row as HotelUser).hotelGroup.length > 0" wrap>
               <ElTag
@@ -340,7 +340,7 @@ onMounted(load);
             />
           </ElSelect>
         </ElFormItem>
-        <ElFormItem label="旅館別 hotelGroup" prop="hotelGroup">
+        <ElFormItem label="可管理的旅館" prop="hotelGroup">
           <ElCheckboxGroup v-model="form.hotelGroup">
             <ElCheckbox
               v-for="h in hotels"

@@ -381,7 +381,7 @@ onBeforeUnmount(() => {
               type="danger"
               style="margin-left: 4px"
             >
-              取消(業者) {{ orderStats.canceledByAdmin }}
+              旅館取消 {{ orderStats.canceledByAdmin }}
             </ElTag>
             <ElTag
               v-if="orderStats.noShow > 0"
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
               type="warning"
               style="margin-left: 4px"
             >
-              No Show {{ orderStats.noShow }}
+              未到 {{ orderStats.noShow }}
             </ElTag>
           </span>
           <ElSpace>
@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
               <span v-else>{{ orderTime(row as Order) }}</span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="號碼" width="120" align="center">
+          <ElTableColumn label="預約號碼" width="120" align="center">
             <template #default="{ row }">
               <template v-if="!isTimeGroupRow(row as TableRow)">
                 <span>{{ (row as Order).qkNumber ?? '-' }}</span>
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
                 size="small"
                 type="warning"
                 style="margin-left: 4px"
-                title="重複號碼"
+                title="預約號碼重複"
               >
                 重複
               </ElTag>
@@ -460,14 +460,14 @@ onBeforeUnmount(() => {
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="時間" width="100" align="center">
+          <ElTableColumn label="時數" width="100" align="center">
             <template #default="{ row }">
               <span v-if="!isTimeGroupRow(row as TableRow)">
                 {{ hoursLabel((row as Order).reservedMinutes) }}
               </span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="到付" width="120" align="right">
+          <ElTableColumn label="現場要收" width="120" align="right">
             <template #default="{ row }">
               <span v-if="!isTimeGroupRow(row as TableRow)">
                 {{ formatPrice((row as Order).priceRemaining) }}
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
                 </span>
               </template>
             </ElTableColumn>
-            <ElTableColumn label="加贈" width="80" align="center">
+            <ElTableColumn label="會員加贈" width="90" align="center">
               <template #default="{ row }">
                 <span v-if="!isTimeGroupRow(row as TableRow)">
                   {{
@@ -577,13 +577,13 @@ onBeforeUnmount(() => {
                 <ElTag type="info" size="small">取消</ElTag>
               </template>
               <template v-else-if="(row as Order).status === 'CanceledByAdmin'">
-                <ElTag type="danger" size="small">取消(業者)</ElTag>
+                <ElTag type="danger" size="small">旅館取消</ElTag>
               </template>
               <template v-else-if="(row as Order).status === 'NoShow'">
-                <ElTag type="warning" size="small">No Show</ElTag>
+                <ElTag type="warning" size="small">未到</ElTag>
               </template>
               <template v-else-if="(row as Order).status === '抵達'">
-                <ElTag type="success" size="small">抵達</ElTag>
+                <ElTag type="success" size="small">已到</ElTag>
                 <ElPopconfirm
                   v-if="canShowRefundCancel(row as Order)"
                   title="確定退款取消？尚未發放的點數會一併取消。"
@@ -601,13 +601,13 @@ onBeforeUnmount(() => {
               </template>
               <template v-else>
                 <ElPopconfirm
-                  title="確定標記為抵達？"
+                  title="確定客人已到？"
                   confirm-button-text="標記"
                   cancel-button-text="返回"
                   @confirm="markArrived(row as Order)"
                 >
                   <template #reference>
-                    <ElButton size="small" type="primary" link>抵達</ElButton>
+                    <ElButton size="small" type="primary" link>已到</ElButton>
                   </template>
                 </ElPopconfirm>
                 <ElPopconfirm
@@ -621,15 +621,13 @@ onBeforeUnmount(() => {
                   </template>
                 </ElPopconfirm>
                 <ElPopconfirm
-                  title="確定標記為 No Show？"
+                  title="確定客人沒來？會標記為「未到」。"
                   confirm-button-text="標記"
                   cancel-button-text="返回"
                   @confirm="markNoShow(row as Order)"
                 >
                   <template #reference>
-                    <ElButton size="small" type="warning" link>
-                      No Show
-                    </ElButton>
+                    <ElButton size="small" type="warning" link> 未到 </ElButton>
                   </template>
                 </ElPopconfirm>
               </template>

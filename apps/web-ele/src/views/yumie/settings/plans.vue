@@ -523,7 +523,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
             />
           </ElCheckboxGroup>
         </ElFormItem>
-        <ElFormItem label="排序 (sequence)">
+        <ElFormItem label="排序（數字小的排前面）">
           <ElInput
             v-model="form.sequence"
             placeholder="（選填，數字字串，影響列表排序）"
@@ -560,7 +560,11 @@ watch(currentHotelId, () => void load(), { immediate: true });
           >
             {{ form.disable ? '停售' : '販售中' }}
           </ElTag>
-          <span v-if="editingArchived" class="form-hint" style="margin-left: 8px">
+          <span
+            v-if="editingArchived"
+            class="form-hint"
+            style="margin-left: 8px"
+          >
             已封存，只有超級管理員能復原
           </span>
         </ElFormItem>

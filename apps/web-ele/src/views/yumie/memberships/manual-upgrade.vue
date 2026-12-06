@@ -28,7 +28,7 @@ import { useHotelStore } from '#/store/hotel';
 
 defineOptions({ name: 'MembershipManualUpgradePage' });
 
-const DEFAULT_REASON = 'Yumie backoffice 手動升級';
+const DEFAULT_REASON = 'Yumie 後台手動升級';
 
 const hotelStore = useHotelStore();
 const phoneNumber = ref('');
@@ -93,7 +93,7 @@ async function loadLevels(): Promise<void> {
 }
 
 async function lookupCustomer(): Promise<void> {
-  let canonicalPhone = '';
+  let canonicalPhone: string;
   try {
     canonicalPhone = normalizePhoneToCanonicalE164(phoneNumber.value);
   } catch (error) {
@@ -161,8 +161,8 @@ watch(currentHotelId, () => void loadLevels(), { immediate: true });
       <ElAlert
         type="warning"
         :closable="false"
-        title="此飯店尚未啟用會員功能"
-        description="非 superAdmin 會被導回首頁；若需要使用，請先啟用 hotel.loyalty.enabled。"
+        title="這間旅館還沒開放會員"
+        description="要使用這頁，請先請系統管理員到「設定 → 旅館設定 → 會員」打開會員系統。"
       />
     </ElCard>
 
@@ -175,7 +175,7 @@ watch(currentHotelId, () => void loadLevels(), { immediate: true });
               {{ hotelStore.currentHotelMeta?.hotelName ?? currentHotelId }}
             </span>
             <ElTag size="small" :type="loyaltyEnabled ? 'success' : 'info'">
-              Loyalty {{ loyaltyEnabled ? '啟用' : '停用' }}
+              會員{{ loyaltyEnabled ? '已開放' : '未開放' }}
             </ElTag>
           </ElSpace>
         </div>
@@ -256,7 +256,7 @@ watch(currentHotelId, () => void loadLevels(), { immediate: true });
           type="warning"
           :closable="false"
           title="目前等級無法對應等級清單"
-          description="仍可送出，由後端做最終檢查；若被拒絕請確認 Loyalty 等級設定。"
+          description="還是可以送出，系統會再檢查一次；如果被拒絕，請找系統管理員確認會員等級設定。"
         />
 
         <ElForm label-width="120" @submit.prevent>

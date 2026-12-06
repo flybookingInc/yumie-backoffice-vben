@@ -115,8 +115,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
   <div class="p-4 grid gap-4">
     <ElCard v-if="!loyaltyEnabled" shadow="never">
       <ElTag type="warning" size="large">
-        此飯店尚未啟用 Loyalty（hotel.loyalty.enabled = false）—
-        設定仍可編輯但不會影響訂單流程。
+        這間旅館還沒開放會員， 這裡可以先改設定，但不會影響客人訂房。
       </ElTag>
     </ElCard>
 
@@ -129,7 +128,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
               {{ hotelStore.currentHotelMeta?.hotelName ?? currentHotelId }}
             </span>
             <ElTag size="small" :type="loyaltyEnabled ? 'success' : 'info'">
-              Loyalty {{ loyaltyEnabled ? '啟用' : '停用' }}
+              會員{{ loyaltyEnabled ? '已開放' : '未開放' }}
             </ElTag>
           </ElSpace>
           <ElButton type="primary" :loading="saving" @click="save">
@@ -141,7 +140,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
       <div class="grid gap-4">
         <div>
           <div style="margin-bottom: 8px">
-            <strong>每筆訂單最高可抵比例 maxRedeemRatio (%)</strong>
+            <strong>每筆訂單最多可用點數折抵幾 %</strong>
             <span style="margin-left: 8px; font-size: 13px; color: #888">
               整數 0-100，例如 50 = 最多可抵 50%
             </span>
@@ -181,10 +180,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
             row-key="$index"
             size="small"
           >
-            <ElTableColumn
-              label="最低預訂分鐘 minReservedMinutes"
-              min-width="280"
-            >
+            <ElTableColumn label="休息滿幾分鐘才加送" min-width="280">
               <template #default="{ row }">
                 <ElInputNumber
                   v-model="(row as MembershipBenefitRule).minReservedMinutes"
@@ -194,7 +190,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
                 />
               </template>
             </ElTableColumn>
-            <ElTableColumn label="贈送分鐘 freeRestMinutes" min-width="220">
+            <ElTableColumn label="加送幾分鐘" min-width="220">
               <template #default="{ row }">
                 <ElInputNumber
                   v-model="(row as MembershipBenefitRule).freeRestMinutes"

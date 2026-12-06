@@ -146,7 +146,7 @@ async function save(): Promise<void> {
 
 async function remove(row: RoomType): Promise<void> {
   await ElMessageBox.confirm(
-    `確定刪除房型「${row.RoomTypeName}」？相關 inventory 一併移除。`,
+    `確定刪除房型「${row.RoomTypeName}」？這個房型的房量設定也會一起刪掉。`,
     '刪除確認',
     { confirmButtonText: '刪除', cancelButtonText: '取消', type: 'warning' },
   ).catch(() => 'cancel');

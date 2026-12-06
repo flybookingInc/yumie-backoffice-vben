@@ -4,6 +4,11 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 
 ## [Unreleased]
 
+### Changed
+
+- 用櫃台和主管看得懂的字：選單改成「訂單列表」「代客預約」「每日房量」「可訂時段」「報表」「旅館設定」「後台帳號」；訂單列表「號碼」改「預約號碼」、「時間」改「時數」、「到付」改「現場要收」、「加贈」改「會員加贈」，狀態「取消(業者)」改「旅館取消」、「No Show」改「未到」、「抵達」改「已到」。
+- 拿掉畫面上的程式欄位名（minReservedMinutes、maxRedeemRatio、hotelGroup、sequence、order、hotelLogoUrl、meta title 等）和 superAdmin、Loyalty、inventory、void 等英文，改成中文說明；帳號角色改「旅館主管」「系統管理員（可看所有旅館）」。
+
 ## [2026-12-06]
 
 ### Added

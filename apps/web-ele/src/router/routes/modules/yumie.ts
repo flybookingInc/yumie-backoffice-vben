@@ -23,13 +23,13 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         component: () => import('#/views/yumie/orders/occupy.vue'),
-        meta: { icon: 'lucide:clipboard-list', title: '列表' },
+        meta: { icon: 'lucide:clipboard-list', title: '訂單列表' },
         name: 'OrdersOccupy',
         path: '/orders/occupy',
       },
       {
         component: () => import('#/views/yumie/orders/booking.vue'),
-        meta: { icon: 'lucide:calendar-plus', title: '預約' },
+        meta: { icon: 'lucide:calendar-plus', title: '代客預約' },
         name: 'OrdersBooking',
         path: '/orders/booking',
       },
@@ -44,13 +44,13 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         component: () => import('#/views/yumie/rooms/inventory.vue'),
-        meta: { icon: 'lucide:warehouse', title: '房量' },
+        meta: { icon: 'lucide:warehouse', title: '每日房量' },
         name: 'RoomsInventory',
         path: '/rooms/inventory',
       },
       {
         component: () => import('#/views/yumie/rooms/availability.vue'),
-        meta: { icon: 'lucide:clock', title: '時段' },
+        meta: { icon: 'lucide:clock', title: '可訂時段' },
         name: 'RoomsAvailability',
         path: '/rooms/availability',
       },
@@ -145,7 +145,7 @@ const routes: RouteRecordRaw[] = [
         path: '/reports/partner-settlement',
       },
     ],
-    meta: { icon: 'lucide:bar-chart-3', order: 4, title: '數據' },
+    meta: { icon: 'lucide:bar-chart-3', order: 4, title: '報表' },
     name: 'Reports',
     path: '/reports',
   },
@@ -173,7 +173,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         component: () => import('#/views/yumie/settings/hotel.vue'),
-        meta: { icon: 'lucide:building', title: '系統' },
+        meta: { icon: 'lucide:building', title: '旅館設定' },
         name: 'SettingsHotel',
         path: '/settings/hotel',
       },
@@ -193,7 +193,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           authority: ['superAdmin'],
           icon: 'lucide:users',
-          title: '帳號',
+          title: '後台帳號',
         },
         name: 'SettingsUsers',
         path: '/settings/users',
@@ -203,7 +203,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           authority: ['superAdmin'],
           icon: 'lucide:shield',
-          title: '旅館',
+          title: '新增旅館（管理員）',
         },
         name: 'SettingsSuperAdmin',
         path: '/settings/super-admin',

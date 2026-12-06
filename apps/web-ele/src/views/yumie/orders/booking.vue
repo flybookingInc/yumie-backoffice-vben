@@ -182,7 +182,7 @@ async function submit(): Promise<void> {
     lastResult.value = result;
     ElNotification({
       duration: 8000,
-      message: `${result.plan_name ?? ''}｜代碼 ${result.qkNumber ?? '-'}`,
+      message: `${result.plan_name ?? ''}｜預約號碼 ${result.qkNumber ?? '-'}`,
       title: '預約成功',
       type: 'success',
     });
@@ -308,10 +308,10 @@ watch(
 
     <ElCard v-if="lastResult" shadow="never">
       <template #header>
-        <span style="color: #67c23a">✅ 最後建單結果</span>
+        <span style="color: #67c23a">✅ 剛建立的預約</span>
       </template>
       <ElDescriptions :column="2" border>
-        <ElDescriptionsItem label="QK 代碼">
+        <ElDescriptionsItem label="預約號碼">
           {{ lastResult.qkNumber ?? '-' }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="驗證碼">

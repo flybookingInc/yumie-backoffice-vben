@@ -156,8 +156,8 @@ function statusTagType(
 }
 
 function statusLabel(status: string): string {
-  if (status === 'CanceledByAdmin') return '取消(業者)';
-  if (status === 'NoShow') return 'No Show';
+  if (status === 'CanceledByAdmin') return '旅館取消';
+  if (status === 'NoShow') return '未到';
   if (status === 'Canceled') return '取消';
   return status || '-';
 }
@@ -198,7 +198,7 @@ async function refresh(): Promise<void> {
             </ElSelect>
             <ElInput
               v-model="search"
-              placeholder="完整電話 / 客戶 ID / 方案名稱"
+              placeholder="完整電話、客戶編號或方案名稱"
               clearable
               style="width: 280px"
             />
@@ -269,7 +269,7 @@ async function refresh(): Promise<void> {
           </template>
         </ElTableColumn>
         <ElTableColumn
-          label="No Show"
+          label="未到"
           prop="noShowCount"
           width="90"
           align="center"

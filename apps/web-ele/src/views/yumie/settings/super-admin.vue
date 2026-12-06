@@ -153,7 +153,7 @@ onMounted(load);
           <span>
             旅館列表 ({{ rows.length }})
             <ElTag size="small" type="info" style="margin-left: 8px">
-              superAdmin only
+              只有管理員看得到
             </ElTag>
           </span>
           <ElButton type="primary" @click="openCreate">新增旅館</ElButton>

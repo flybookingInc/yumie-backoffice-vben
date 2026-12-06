@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
         type="info"
         :closable="false"
         title="淨扣抵額不等同業者應收結算款"
-        description="已抵達、NoShow、尚未入住及取消訂單分別列示；贈點、到期、轉贈與人工調帳不計入本報表。"
+        description="已到、未到、尚未入住及取消的訂單分開列出；贈點、到期、轉贈與人工調帳不計入本報表。"
       />
 
       <ElCard>

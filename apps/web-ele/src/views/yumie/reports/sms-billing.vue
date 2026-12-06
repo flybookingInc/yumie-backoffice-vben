@@ -93,7 +93,7 @@ watch(range, () => void load(), { immediate: true });
     <ElCard>
       <template #header>
         <div class="flex items-center justify-between">
-          <span>費用統計（跨所有飯店，superAdmin only）</span>
+          <span>費用統計（所有旅館，只有管理員看得到）</span>
           <ElSpace>
             <ElDatePicker
               v-model="range"
