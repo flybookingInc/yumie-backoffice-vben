@@ -26,7 +26,11 @@ import { useHotelStore } from '#/store/hotel';
 defineOptions({ name: 'RoomsAvailabilityPage' });
 
 const hotelStore = useHotelStore();
-const { plansList } = usePlansSnapshot();
+const { plansList: allPlans } = usePlansSnapshot();
+/** 只列販售中的方案：停售或封存的方案不顯示，避免櫃台誤改 */
+const plansList = computed(() =>
+  allPlans.value.filter((p) => !p.disable && !p.archived),
+);
 
 const activePlanId = ref('');
 const saving = ref(false);
@@ -64,8 +68,11 @@ watch(
   [() => plansList.value.map((p) => p.id).join(','), slotKeys],
   () => {
     syncDraftsFromSnapshot();
-    if (!activePlanId.value && plansList.value[0]) {
-      activePlanId.value = plansList.value[0].id;
+    const stillListed = plansList.value.some(
+      (p) => p.id === activePlanId.value,
+    );
+    if (!stillListed) {
+      activePlanId.value = plansList.value[0]?.id ?? '';
     }
   },
   { immediate: true },
@@ -295,7 +302,7 @@ async function applyBatch(): Promise<void> {
         </div>
       </template>
 
-      <ElEmpty v-if="plansList.length === 0" description="尚未建立任何方案" />
+      <ElEmpty v-if="plansList.length === 0" description="目前沒有販售中的方案" />
 
       <ElTabs v-else v-model="activePlanId" tab-position="left">
         <ElTabPane v-for="plan in plansList" :key="plan.id" :name="plan.id">
