@@ -64,6 +64,10 @@ const rules: FormRules = {
 };
 
 const currentHotelId = computed(() => hotelStore.currentHotelId);
+/** 旅館沒開 Fly Kiosk PMS 串接時，不顯示 Fly Kiosk 對應欄位（存檔時原值照送，不會被清掉）。 */
+const flyKioskEnabled = computed(
+  () => hotelStore.currentHotelMeta?.flyKioskApi?.enabled === true,
+);
 const planOptions = computed(() =>
   plansList.value.map((p) => ({ label: p.planName ?? p.id, value: p.id })),
 );
@@ -193,6 +197,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
         />
         <ElTableColumn label="PMS code" prop="pmsRoomTypeCode" width="140" />
         <ElTableColumn
+          v-if="flyKioskEnabled"
           label="Fly Kiosk Room Type ID"
           prop="flyKioskRoomTypeId"
           width="200"
@@ -265,7 +270,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
         <ElFormItem label="PMS code">
           <ElInput v-model="form.pmsRoomTypeCode" placeholder="例如：SDH" />
         </ElFormItem>
-        <ElFormItem label="Fly Kiosk Room Type ID">
+        <ElFormItem v-if="flyKioskEnabled" label="Fly Kiosk Room Type ID">
           <ElInput v-model="form.flyKioskRoomTypeId" placeholder="（選填）" />
         </ElFormItem>
         <ElFormItem label="關聯方案">

@@ -4,6 +4,11 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 
 ## [Unreleased]
 
+### Changed
+
+- 「旅館設定 > 房型」「專案」：旅館沒開 Fly Kiosk PMS 串接時，不顯示 Fly Kiosk Room Type ID／Plan ID 欄位（列表欄位與編輯視窗都藏起來，原本存的值不會被清掉）。
+- 「旅館設定 > 封面圖」改了可以存了（要等後端 2026-12-09 版上線；之前後端會略過封面圖，存檔看似成功但沒改到）。
+
 ## [2026-12-07]
 
 ### Changed

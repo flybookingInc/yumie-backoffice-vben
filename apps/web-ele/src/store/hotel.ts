@@ -17,6 +17,7 @@ import { defineStore } from 'pinia';
 export interface HotelMeta {
   [key: string]: unknown;
   hotelId?: string;
+  flyKioskApi?: { enabled?: boolean };
   hotelName?: string;
   loyalty?: { enabled: boolean };
 }
