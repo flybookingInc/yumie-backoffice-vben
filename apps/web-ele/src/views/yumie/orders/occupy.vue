@@ -11,6 +11,7 @@ import {
   ElCard,
   ElDatePicker,
   ElMessage,
+  ElMessageBox,
   ElPopconfirm,
   ElSpace,
   ElTable,
@@ -24,6 +25,7 @@ import { useOrdersSnapshot } from '#/composables/useOrdersSnapshot';
 import { useHotelStore } from '#/store/hotel';
 import { taipeiTime } from '#/utils/datetime';
 
+import { cancelNotice } from './cancel-notice';
 import { canRefundCancel as isRefundCancelAvailable } from './refund-cancel';
 
 defineOptions({ name: 'OrdersOccupyPage' });
@@ -216,9 +218,21 @@ async function markArrived(row: Order): Promise<void> {
 async function cancel(row: Order): Promise<void> {
   try {
     // 業者後台取消 → CanceledByAdmin（與客戶端取消 'Canceled' 區分，列表顯示「取消(業者)」）
-    await ordersApi.updateStatus(row.id, 'CanceledByAdmin');
+    const { pmsCancel } = await ordersApi.updateStatus(
+      row.id,
+      'CanceledByAdmin',
+    );
     row.status = 'CanceledByAdmin';
-    ElMessage.success('訂單已取消');
+    const notice = cancelNotice(pmsCancel);
+    if (notice.needsManualCancel) {
+      // 要人工處理，不能只跳幾秒就消失
+      void ElMessageBox.alert(notice.text, '旅館系統的訂單還沒取消', {
+        confirmButtonText: '知道了',
+        type: 'warning',
+      }).catch(() => undefined);
+    } else {
+      ElMessage.success(notice.text);
+    }
   } catch {
     // interceptor toasted
   }

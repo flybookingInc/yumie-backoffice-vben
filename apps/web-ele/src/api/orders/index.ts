@@ -1,4 +1,4 @@
-import type { Order, OrderStatus } from './types';
+import type { Order, OrderStatus, UpdateOrderStatusResult } from './types';
 
 import { requestClient } from '#/api/request';
 
@@ -66,8 +66,18 @@ export const ordersApi = {
   },
   /** PUT /v2/orders/:id/status */
   updateStatus(id: string, status: OrderStatus) {
-    return requestClient.put<Order>(`/orders/${id}/status`, { status });
+    // 取消時後端要等旅館系統（PMS）回應，比預設的 10 秒久
+    return requestClient.put<UpdateOrderStatusResult>(
+      `/orders/${id}/status`,
+      { status },
+      { timeout: 30_000 },
+    );
   },
 };
 
-export type { ExtraBuyItem, Order, OrderStatus } from './types';
+export type {
+  ExtraBuyItem,
+  Order,
+  OrderStatus,
+  PmsCancelOutcome,
+} from './types';

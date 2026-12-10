@@ -67,3 +67,14 @@ export interface Order {
   wisePmsId?: string;
   wisePmsStatus?: string;
 }
+
+/** 後台取消時，旅館系統（PMS）那張訂單有沒有一起取消 */
+export interface PmsCancelOutcome {
+  /** failed 時給櫃台看的說明（含 PMS 訂單編號） */
+  message?: string;
+  pmsId?: string;
+  result: 'canceled' | 'failed' | 'not_needed';
+}
+
+/** PUT /v2/orders/:id/status 回傳；pmsCancel 只有取消時才有 */
+export type UpdateOrderStatusResult = Order & { pmsCancel?: PmsCancelOutcome };
