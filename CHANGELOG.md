@@ -2,7 +2,7 @@
 
 Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上面。
 
-## [Unreleased]
+## [2026-12-10] (2)
 
 ### Fixed
 
