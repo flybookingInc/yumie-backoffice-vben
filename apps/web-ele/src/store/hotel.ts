@@ -17,7 +17,8 @@ import { defineStore } from 'pinia';
 export interface HotelMeta {
   [key: string]: unknown;
   hotelId?: string;
-  flyKioskApi?: { enabled?: boolean };
+  /** pmsInventory：房量由浮逸 PMS 推送（後端收到第一次推送時設 true），每日房量只能看 */
+  flyKioskApi?: { enabled?: boolean; pmsInventory?: boolean };
   hotelName?: string;
   loyalty?: { enabled: boolean };
 }

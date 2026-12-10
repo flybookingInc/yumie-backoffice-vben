@@ -4,6 +4,7 @@ import type { RoomType } from '#/api/room-types';
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import {
+  ElAlert,
   ElButton,
   ElCard,
   ElCheckbox,
@@ -36,6 +37,14 @@ const bookingInterval = computed(
 );
 const timeFragments = computed(() =>
   generateTimeFragments(bookingInterval.value),
+);
+
+/**
+ * 房量由浮逸 PMS 推送的旅館（PMS 第一次推送時後端設 flyKioskApi.pmsInventory = true，
+ * PMS 關掉推送時拿掉）：空房和賣出自動更新，後端會擋手動修改，所以這頁只能看。
+ */
+const pmsManaged = computed(
+  () => hotelStore.currentHotelMeta?.flyKioskApi?.pmsInventory === true,
 );
 
 const roomTypes = ref<RoomType[]>([]);
@@ -225,6 +234,7 @@ function isCellSelected(rtId: string, frag: string): boolean {
 }
 
 function onCellMouseDown(rtId: string, frag: string, e: MouseEvent): void {
+  if (pmsManaged.value) return;
   const col = timeFragments.value.indexOf(frag);
   if (col === -1) return;
 
@@ -427,21 +437,33 @@ async function applyBatch(): Promise<void> {
               format="YYYY-MM-DD"
               style="width: 200px"
             />
-            <ElButton @click="openBatch">同步調整</ElButton>
-            <ElButton :disabled="dirtyCount === 0" @click="resetAll">
-              還原 {{ dirtyCount > 0 ? `(${dirtyCount})` : '' }}
-            </ElButton>
-            <ElButton
-              type="primary"
-              :loading="saving"
-              :disabled="dirtyCount === 0"
-              @click="save"
-            >
-              儲存 {{ dirtyCount > 0 ? `(${dirtyCount})` : '' }}
-            </ElButton>
+            <template v-if="!pmsManaged">
+              <ElButton @click="openBatch">同步調整</ElButton>
+              <ElButton :disabled="dirtyCount === 0" @click="resetAll">
+                還原 {{ dirtyCount > 0 ? `(${dirtyCount})` : '' }}
+              </ElButton>
+              <ElButton
+                type="primary"
+                :loading="saving"
+                :disabled="dirtyCount === 0"
+                @click="save"
+              >
+                儲存 {{ dirtyCount > 0 ? `(${dirtyCount})` : '' }}
+              </ElButton>
+            </template>
           </ElSpace>
         </div>
       </template>
+
+      <ElAlert
+        v-if="pmsManaged"
+        class="pms-managed-alert"
+        type="info"
+        :closable="false"
+        show-icon
+        title="這間旅館的房量由浮逸 PMS 自動更新，這裡只能看、不能改"
+        description="空房、賣出和取消都會自動算進來。要調整某個時段最多賣幾間，請到浮逸後台的「休息時段上限」。"
+      />
 
       <ElEmpty v-if="rows.length === 0" description="尚未建立任何房型" />
 
@@ -466,7 +488,7 @@ async function applyBatch(): Promise<void> {
                 <div style="font-size: 11px; color: #909399">
                   {{ row.associatePlansId.length }} 個關聯方案
                 </div>
-                <div style="margin-top: 4px">
+                <div v-if="!pmsManaged" style="margin-top: 4px">
                   <ElButton size="small" link @click="setRowAll(row.id, 0)">
                     整列歸 0
                   </ElButton>
@@ -493,6 +515,7 @@ async function applyBatch(): Promise<void> {
                   :min="0"
                   :max="999"
                   :controls="false"
+                  :disabled="pmsManaged"
                   size="small"
                   style="width: 64px"
                   @update:model-value="(v) => setCellValue(row.id, frag, v)"
@@ -502,7 +525,7 @@ async function applyBatch(): Promise<void> {
           </ElTableColumn>
         </ElTable>
 
-        <div class="inv-tip">
+        <div v-if="!pmsManaged" class="inv-tip">
           💡 批次填入：點一格設為起點 →
           <kbd>Shift</kbd> + 點另一格選取矩形範圍 → 底部工具列輸入數值套用。
           <kbd>Esc</kbd> 取消選取。
@@ -634,6 +657,10 @@ async function applyBatch(): Promise<void> {
 </template>
 
 <style scoped>
+.pms-managed-alert {
+  margin-bottom: 12px;
+}
+
 .batch-section-title {
   margin-bottom: 6px;
   font-weight: 600;
