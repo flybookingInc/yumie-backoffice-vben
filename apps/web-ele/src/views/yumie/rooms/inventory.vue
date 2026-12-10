@@ -462,7 +462,7 @@ async function applyBatch(): Promise<void> {
         :closable="false"
         show-icon
         title="這間旅館的房量由浮逸 PMS 自動更新，這裡只能看、不能改"
-        description="空房、賣出和取消都會自動算進來。要調整某個時段最多賣幾間，請到浮逸後台的「休息時段上限」。"
+        description="空房、賣出和取消都會自動算進來。要少賣或補房量，請到浮逸後台的「休息時段房量」。"
       />
 
       <ElEmpty v-if="rows.length === 0" description="尚未建立任何房型" />

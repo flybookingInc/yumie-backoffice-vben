@@ -102,7 +102,7 @@ describe('每日房量：浮逸 PMS 推送的旅館只能看', () => {
     };
     await mountPage();
     expect(document.body.textContent).toContain('只能看、不能改');
-    expect(document.body.textContent).toContain('休息時段上限');
+    expect(document.body.textContent).toContain('休息時段房量');
     expect(buttonTexts().some((t) => t.startsWith('儲存'))).toBe(false);
     expect(buttonTexts()).not.toContain('同步調整');
     expect(buttonTexts()).not.toContain('整列歸 0');
