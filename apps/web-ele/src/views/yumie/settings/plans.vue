@@ -97,6 +97,13 @@ const visibleRows = computed(() => {
   if (!showArchived.value) return active;
   return [...active, ...rows.value.filter((r) => r.archived === true)];
 });
+const PMS_STOPPED_HINT =
+  'PMS 停賣中，請到浮逸後台的「房型、房號與方案」按「恢復販售」';
+const editingPmsStopped = computed(
+  () =>
+    !!editingId.value &&
+    rows.value.find((r) => r.id === editingId.value)?.pmsStopped === true,
+);
 const editingArchived = computed(
   () =>
     !!editingId.value &&
@@ -377,16 +384,31 @@ watch(currentHotelId, () => void load(), { immediate: true });
             {{ durationLabel((row as Plan).weekendQkDuration) }}
           </template>
         </ElTableColumn>
-        <ElTableColumn label="狀態" width="100" align="center">
+        <ElTableColumn label="狀態" width="110" align="center">
           <template #default="{ row }">
             <ElSwitch
-              :disabled="(row as Plan).archived === true"
+              :disabled="
+                (row as Plan).archived === true ||
+                (row as Plan).pmsStopped === true
+              "
               :model-value="!(row as Plan).disable"
               :title="
-                (row as Plan).archived ? '已封存，只有超級管理員能復原' : ''
+                (row as Plan).archived
+                  ? '已封存，只有超級管理員能復原'
+                  : (row as Plan).pmsStopped
+                    ? PMS_STOPPED_HINT
+                    : ''
               "
               @change="(v) => toggleStatus(row as Plan, v as boolean)"
             />
+            <ElTag
+              v-if="(row as Plan).pmsStopped"
+              :title="PMS_STOPPED_HINT"
+              size="small"
+              type="warning"
+            >
+              PMS 停賣
+            </ElTag>
           </template>
         </ElTableColumn>
         <ElTableColumn
@@ -550,7 +572,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
         <ElFormItem label="狀態">
           <ElSwitch
             v-model="form.disable"
-            :disabled="editingArchived"
+            :disabled="editingArchived || editingPmsStopped"
             active-text="停售"
             inactive-text="販售中"
             inline-prompt
@@ -570,6 +592,13 @@ watch(currentHotelId, () => void load(), { immediate: true });
             style="margin-left: 8px"
           >
             已封存，只有超級管理員能復原
+          </span>
+          <span
+            v-else-if="editingPmsStopped"
+            class="form-hint"
+            style="margin-left: 8px"
+          >
+            {{ PMS_STOPPED_HINT }}
           </span>
         </ElFormItem>
       </ElForm>

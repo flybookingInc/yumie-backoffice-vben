@@ -23,6 +23,8 @@ export interface Plan {
   id: string;
   imagePath?: string;
   planName: string;
+  /** true = 浮逸 PMS 停賣中：開關鎖住，PMS 恢復販售後自動打開 */
+  pmsStopped?: boolean;
   roomTypeId: string;
   /** Firestore stores string；前端排序時走 numeric:true localeCompare */
   sequence: string;
