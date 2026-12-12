@@ -17,8 +17,15 @@ import { defineStore } from 'pinia';
 export interface HotelMeta {
   [key: string]: unknown;
   hotelId?: string;
-  /** pmsInventory：房量由浮逸 PMS 推送（後端收到第一次推送時設 true），每日房量只能看 */
-  flyKioskApi?: { enabled?: boolean; pmsInventory?: boolean };
+  /**
+   * pmsInventory：房量由浮逸 PMS 推送（後端收到第一次推送時設 true），每日房量只能看。
+   * pmsRestPrices：休息價格由浮逸後台的休息價格表提供，專案的售價／時數只能看。
+   */
+  flyKioskApi?: {
+    enabled?: boolean;
+    pmsInventory?: boolean;
+    pmsRestPrices?: boolean;
+  };
   hotelName?: string;
   loyalty?: { enabled: boolean };
 }

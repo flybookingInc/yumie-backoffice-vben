@@ -9,6 +9,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useUserStore } from '@vben/stores';
 
 import {
+  ElAlert,
   ElButton,
   ElCard,
   ElCheckbox,
@@ -88,6 +89,14 @@ const currentHotelId = computed(() => hotelStore.currentHotelId);
 const flyKioskEnabled = computed(
   () => hotelStore.currentHotelMeta?.flyKioskApi?.enabled === true,
 );
+/**
+ * 休息價格由浮逸後台的休息價格表提供的旅館（後端收到 PMS 價格推送時設 flyKioskApi.pmsRestPrices）：
+ * 售價和休息時間由 PMS 依入住時間決定，這裡只能看（後端也會擋）；定價（劃線價）照常可以改。
+ */
+const pmsPriced = computed(
+  () => hotelStore.currentHotelMeta?.flyKioskApi?.pmsRestPrices === true,
+);
+const PMS_PRICED_HINT = '價格由浮逸後台的休息價格表提供';
 const archivedCount = computed(
   () => rows.value.filter((r) => r.archived === true).length,
 );
@@ -203,7 +212,15 @@ async function save(): Promise<void> {
       weekQkDuration: form.weekQkDuration,
     };
     if (editingId.value) {
-      await plansApi.update(editingId.value, payload as PlanUpdateInput);
+      const update: PlanUpdateInput = { ...payload };
+      // PMS 提供價格的旅館：售價／休息時間不送（後端會擋修改），避免表單預設值被當成修改。
+      if (pmsPriced.value) {
+        delete update.weekPrice;
+        delete update.weekendPrice;
+        delete update.weekQkDuration;
+        delete update.weekendQkDuration;
+      }
+      await plansApi.update(editingId.value, update);
       ElMessage.success('方案已更新');
     } else {
       await plansApi.create(payload);
@@ -309,6 +326,15 @@ watch(currentHotelId, () => void load(), { immediate: true });
           </div>
         </div>
       </template>
+      <ElAlert
+        v-if="pmsPriced"
+        class="pms-priced-alert"
+        type="info"
+        :closable="false"
+        show-icon
+        :title="PMS_PRICED_HINT"
+        description="客人看到和付的價格、可休息時間，依入住時間由浮逸後台的休息價格表決定，下面的周間／周末售價與休息時間不會用到。要調整請到浮逸後台。"
+      />
       <ElTable
         v-loading="loading"
         :data="visibleRows"
@@ -493,6 +519,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
           <ElFormItem label="周間售價" prop="weekPrice">
             <ElInputNumber
               v-model="form.weekPrice"
+              :disabled="pmsPriced"
               :min="0"
               style="width: 100%"
             />
@@ -507,6 +534,7 @@ watch(currentHotelId, () => void load(), { immediate: true });
           <ElFormItem label="周末售價" prop="weekendPrice">
             <ElInputNumber
               v-model="form.weekendPrice"
+              :disabled="pmsPriced"
               :min="0"
               style="width: 100%"
             />
@@ -519,7 +547,11 @@ watch(currentHotelId, () => void load(), { immediate: true });
             />
           </ElFormItem>
           <ElFormItem label="周間休息時間">
-            <ElSelect v-model="form.weekQkDuration" style="width: 100%">
+            <ElSelect
+              v-model="form.weekQkDuration"
+              :disabled="pmsPriced"
+              style="width: 100%"
+            >
               <ElOption
                 v-for="opt in QK_DURATION_OPTIONS"
                 :key="opt.value"
@@ -529,7 +561,11 @@ watch(currentHotelId, () => void load(), { immediate: true });
             </ElSelect>
           </ElFormItem>
           <ElFormItem label="周末休息時間">
-            <ElSelect v-model="form.weekendQkDuration" style="width: 100%">
+            <ElSelect
+              v-model="form.weekendQkDuration"
+              :disabled="pmsPriced"
+              style="width: 100%"
+            >
               <ElOption
                 v-for="opt in QK_DURATION_OPTIONS"
                 :key="opt.value"
@@ -538,6 +574,9 @@ watch(currentHotelId, () => void load(), { immediate: true });
               />
             </ElSelect>
           </ElFormItem>
+        </div>
+        <div v-if="pmsPriced" class="form-hint pms-priced-hint">
+          {{ PMS_PRICED_HINT }}（售價與休息時間不能在這裡改）
         </div>
         <ElFormItem label="此方案週幾不適用">
           <ElCheckboxGroup v-model="form.disabledWeekdays">
@@ -618,5 +657,13 @@ watch(currentHotelId, () => void load(), { immediate: true });
 .form-hint {
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+
+.pms-priced-alert {
+  margin-bottom: 12px;
+}
+
+.pms-priced-hint {
+  margin: -6px 0 16px 140px;
 }
 </style>
