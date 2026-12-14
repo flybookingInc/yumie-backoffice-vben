@@ -4,6 +4,7 @@ import type { YumiePlan } from '#/composables/usePlansSnapshot';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import {
+  ElAlert,
   ElButton,
   ElCard,
   ElCheckbox,
@@ -19,7 +20,11 @@ import {
   ElTag,
 } from 'element-plus';
 
-import { generateSlotKeys, plansApi } from '#/api/plans';
+import {
+  generateSlotKeys,
+  plansApi,
+  PMS_SLOTS_MANAGED_HINT,
+} from '#/api/plans';
 import { usePlansSnapshot } from '#/composables/usePlansSnapshot';
 import { useHotelStore } from '#/store/hotel';
 
@@ -97,6 +102,15 @@ const activePlan = computed<null | YumiePlan>(() => {
 const activeDraft = computed<Record<string, boolean>>(() => {
   return drafts.value[activePlanId.value] ?? {};
 });
+/** 可入住時段由浮逸 PMS 管的專案：只能看，不能改（後端也不會存） */
+function isPmsSlotsManaged(plan: null | undefined | YumiePlan): boolean {
+  return plan?.pmsSlotsManaged === true;
+}
+const activeManaged = computed(() => isPmsSlotsManaged(activePlan.value));
+/** 同步調整只列不是 PMS 管的專案 */
+const editablePlans = computed(() =>
+  plansList.value.filter((p) => !isPmsSlotsManaged(p)),
+);
 const activeDirty = computed(() =>
   activePlan.value ? isDirty(activePlan.value) : false,
 );
@@ -135,6 +149,7 @@ function selectSlotRange(fromIndex: number, toIndex: number): void {
 }
 
 function onSlotMouseDown(slot: string, e: MouseEvent): void {
+  if (activeManaged.value) return;
   const index = slotKeys.value.indexOf(slot);
   if (index === -1) return;
 
@@ -227,7 +242,10 @@ const batchSlotStates = ref<Record<string, SlotState>>({});
 const batchSaving = ref(false);
 
 function openBatch(presetPlanId?: string): void {
-  batchTargetPlanIds.value = presetPlanId ? [presetPlanId] : [];
+  batchTargetPlanIds.value =
+    presetPlanId && editablePlans.value.some((p) => p.id === presetPlanId)
+      ? [presetPlanId]
+      : [];
   const init: Record<string, SlotState> = {};
   for (const k of slotKeys.value) init[k] = 'keep';
   batchSlotStates.value = init;
@@ -294,7 +312,7 @@ async function applyBatch(): Promise<void> {
             </ElTag>
           </span>
           <ElButton
-            :disabled="plansList.length === 0"
+            :disabled="editablePlans.length === 0"
             @click="openBatch(activePlanId)"
           >
             同步調整
@@ -310,6 +328,14 @@ async function applyBatch(): Promise<void> {
             <span :style="{ color: plan.disable ? '#999' : undefined }">
               {{ plan.planName ?? plan.id }}
               <ElTag
+                v-if="isPmsSlotsManaged(plan)"
+                type="info"
+                size="small"
+                style="margin-left: 4px"
+              >
+                PMS 管理
+              </ElTag>
+              <ElTag
                 v-if="drafts[plan.id] && plan === activePlan && activeDirty"
                 type="warning"
                 size="small"
@@ -321,6 +347,13 @@ async function applyBatch(): Promise<void> {
           </template>
 
           <div v-if="plan === activePlan" class="grid gap-3">
+            <ElAlert
+              v-if="activeManaged"
+              type="info"
+              :closable="false"
+              show-icon
+              :title="PMS_SLOTS_MANAGED_HINT"
+            />
             <ElSpace wrap>
               <ElTag :type="plan.disable ? 'info' : 'success'" size="large">
                 {{ plan.disable ? '方案停售中' : '方案販售中' }}
@@ -328,28 +361,30 @@ async function applyBatch(): Promise<void> {
               <ElTag size="large">
                 開放時段：{{ activeEnabledCount }} / {{ slotKeys.length }}
               </ElTag>
-              <ElButton size="small" @click="setAll(plan.id, true)">
-                全部開啟
-              </ElButton>
-              <ElButton size="small" @click="setAll(plan.id, false)">
-                全部關閉
-              </ElButton>
-              <ElButton
-                size="small"
-                :disabled="!activeDirty"
-                @click="resetToSnapshot(plan.id)"
-              >
-                還原
-              </ElButton>
-              <ElButton
-                type="primary"
-                size="small"
-                :loading="saving"
-                :disabled="!activeDirty"
-                @click="save(plan.id)"
-              >
-                儲存
-              </ElButton>
+              <template v-if="!activeManaged">
+                <ElButton size="small" @click="setAll(plan.id, true)">
+                  全部開啟
+                </ElButton>
+                <ElButton size="small" @click="setAll(plan.id, false)">
+                  全部關閉
+                </ElButton>
+                <ElButton
+                  size="small"
+                  :disabled="!activeDirty"
+                  @click="resetToSnapshot(plan.id)"
+                >
+                  還原
+                </ElButton>
+                <ElButton
+                  type="primary"
+                  size="small"
+                  :loading="saving"
+                  :disabled="!activeDirty"
+                  @click="save(plan.id)"
+                >
+                  儲存
+                </ElButton>
+              </template>
             </ElSpace>
 
             <div class="slot-grid">
@@ -363,6 +398,7 @@ async function applyBatch(): Promise<void> {
                 <ElCheckbox
                   :model-value="activeDraft[slot] === true"
                   :label="slot"
+                  :disabled="activeManaged"
                   border
                   size="small"
                   class="slot-checkbox"
@@ -371,7 +407,7 @@ async function applyBatch(): Promise<void> {
               </div>
             </div>
 
-            <div class="slot-tip">
+            <div v-if="!activeManaged" class="slot-tip">
               批次勾選：點一格設為起點 →
               <kbd>Shift</kbd> + 點另一格選取矩形範圍 →
               底部工具列選擇勾選/不勾選後套用。 <kbd>Esc</kbd> 取消選取。
@@ -412,7 +448,7 @@ async function applyBatch(): Promise<void> {
           </div>
           <ElCheckboxGroup v-model="batchTargetPlanIds">
             <ElCheckbox
-              v-for="plan in plansList"
+              v-for="plan in editablePlans"
               :key="plan.id"
               :value="plan.id"
               :label="plan.planName ?? plan.id"

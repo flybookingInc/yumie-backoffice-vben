@@ -30,7 +30,12 @@ import {
   ElTag,
 } from 'element-plus';
 
-import { plansApi, QK_DURATION_OPTIONS, WEEKDAY_LABELS } from '#/api/plans';
+import {
+  plansApi,
+  PMS_SLOTS_MANAGED_HINT,
+  QK_DURATION_OPTIONS,
+  WEEKDAY_LABELS,
+} from '#/api/plans';
 import { roomTypesApi } from '#/api/room-types';
 import ImageUpload from '#/components/ImageUpload.vue';
 import { useHotelStore } from '#/store/hotel';
@@ -112,6 +117,12 @@ const editingPmsStopped = computed(
   () =>
     !!editingId.value &&
     rows.value.find((r) => r.id === editingId.value)?.pmsStopped === true,
+);
+/** 可入住時段由浮逸 PMS 管：停售星期不能改（後端也不會存） */
+const editingPmsSlotsManaged = computed(
+  () =>
+    !!editingId.value &&
+    rows.value.find((r) => r.id === editingId.value)?.pmsSlotsManaged === true,
 );
 const editingArchived = computed(
   () =>
@@ -197,7 +208,10 @@ async function save(): Promise<void> {
   try {
     const payload: PlanCreateInput = {
       disable: form.disable,
-      disabledWeekdays: [...form.disabledWeekdays],
+      // 可入住時段由 PMS 管的專案不送停售星期（後端也不會存）
+      disabledWeekdays: editingPmsSlotsManaged.value
+        ? undefined
+        : [...form.disabledWeekdays],
       flyKioskPlanId: form.flyKioskPlanId?.trim() || undefined,
       flyKioskRoomTypeId: form.flyKioskRoomTypeId?.trim() || undefined,
       imagePath: form.imagePath?.trim() || undefined,
@@ -579,7 +593,10 @@ watch(currentHotelId, () => void load(), { immediate: true });
           {{ PMS_PRICED_HINT }}（售價與休息時間不能在這裡改）
         </div>
         <ElFormItem label="此方案週幾不適用">
-          <ElCheckboxGroup v-model="form.disabledWeekdays">
+          <ElCheckboxGroup
+            v-model="form.disabledWeekdays"
+            :disabled="editingPmsSlotsManaged"
+          >
             <ElCheckbox
               v-for="d in WEEKDAY_LABELS"
               :key="d.value"
@@ -587,6 +604,9 @@ watch(currentHotelId, () => void load(), { immediate: true });
               :value="d.value"
             />
           </ElCheckboxGroup>
+          <div v-if="editingPmsSlotsManaged" class="form-hint">
+            {{ PMS_SLOTS_MANAGED_HINT }}
+          </div>
         </ElFormItem>
         <ElFormItem label="排序（數字小的排前面）">
           <ElInput
