@@ -78,7 +78,7 @@ describe('時段管理：PMS 管可入住時段的專案只能看', () => {
     expect([...slotInputs()].every((i) => !i.disabled)).toBe(true);
   });
 
-  it('PMS 管的專案：有提示、沒有儲存按鈕、格子鎖住', async () => {
+  it('開放時段由 PMS 管的專案：有提示、沒有儲存按鈕、格子鎖住', async () => {
     await mountPage({
       p1: {
         availability: { '10:00': true },
