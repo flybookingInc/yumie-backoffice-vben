@@ -23,6 +23,8 @@ export interface Plan {
   id: string;
   imagePath?: string;
   planName: string;
+  /** true = 可入住時段由浮逸 PMS 管：可訂時段、停售星期在這裡不能改（後端也不會存） */
+  pmsSlotsManaged?: boolean;
   /** true = 浮逸 PMS 停賣中：開關鎖住，PMS 恢復販售後自動打開 */
   pmsStopped?: boolean;
   roomTypeId: string;
@@ -72,6 +74,10 @@ export const QK_DURATION_OPTIONS: ReadonlyArray<{
   { label: '12 小時', value: 720 },
   { label: '24 小時', value: 1440 },
 ];
+
+/** 專案的可入住時段由浮逸 PMS 管（pmsSlotsManaged）時的說明 */
+export const PMS_SLOTS_MANAGED_HINT =
+  '這個專案的可入住時段由 PMS 管理，請到 PMS 後台「休息時段房量 › 方案開放時段」調整';
 
 /** 0 = Sun, 1 = Mon, ..., 6 = Sat — 對應 Firestore `weekend` 與 plan.disabledWeekdays */
 export const WEEKDAY_LABELS: ReadonlyArray<{ label: string; value: number }> = [

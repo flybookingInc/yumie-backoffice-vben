@@ -19,6 +19,8 @@ export interface YumiePlanRaw {
   inventory?: Record<string, number>;
   intervalQuantity?: Record<string, number>;
   planName?: string;
+  /** true = 可入住時段由浮逸 PMS 管，這裡不能改 */
+  pmsSlotsManaged?: boolean;
   roomTypeId?: string;
   sequence?: string;
   weekendListPrice?: string;

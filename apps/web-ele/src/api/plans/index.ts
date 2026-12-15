@@ -75,4 +75,8 @@ export function generateSlotKeys(bookingInterval = 30): string[] {
 }
 
 export type { Plan, PlanCreateInput, PlanUpdateInput };
-export { QK_DURATION_OPTIONS, WEEKDAY_LABELS } from './types';
+export {
+  PMS_SLOTS_MANAGED_HINT,
+  QK_DURATION_OPTIONS,
+  WEEKDAY_LABELS,
+} from './types';
