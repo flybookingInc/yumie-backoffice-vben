@@ -47,9 +47,9 @@
     "exceljs": "4.4.0",
     "firebase": "^13.5.1",
     "libphonenumber-js": "^1.13.18",
-    "pinia": "^3.0.4",
+    "pinia": "catalog:",
     "qrcode": "catalog:",
-    "vue": "^3.5.47",
+    "vue": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {

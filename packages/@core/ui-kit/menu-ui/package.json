@@ -48,7 +48,7 @@
     "@vben-core/typings": "workspace:*",
     "@vueuse/core": "catalog:",
     "qs": "catalog:",
-    "vue": "^3.5.47"
+    "vue": "catalog:"
   },
   "devDependencies": {
     "@types/qs": "catalog:",

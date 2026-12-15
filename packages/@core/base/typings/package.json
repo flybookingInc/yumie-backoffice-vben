@@ -40,7 +40,7 @@
     }
   },
   "dependencies": {
-    "vue": "^3.5.47",
+    "vue": "catalog:",
     "vue-router": "catalog:"
   }
 }

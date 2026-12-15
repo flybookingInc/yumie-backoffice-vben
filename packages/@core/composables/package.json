@@ -40,7 +40,7 @@
     "@vueuse/core": "catalog:",
     "reka-ui": "catalog:",
     "sortablejs": "catalog:",
-    "vue": "^3.5.47"
+    "vue": "catalog:"
   },
   "devDependencies": {
     "@types/sortablejs": "catalog:"

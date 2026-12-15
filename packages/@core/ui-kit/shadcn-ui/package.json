@@ -47,6 +47,6 @@
     "lucide-vue-next": "catalog:",
     "reka-ui": "catalog:",
     "vee-validate": "catalog:",
-    "vue": "^3.5.47"
+    "vue": "catalog:"
   }
 }
