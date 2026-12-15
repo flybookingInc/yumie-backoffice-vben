@@ -22,7 +22,7 @@
   "dependencies": {
     "@intlify/core-base": "catalog:",
     "@vben-core/composables": "workspace:*",
-    "vue": "catalog:",
+    "vue": "^3.5.47",
     "vue-i18n": "catalog:"
   }
 }

@@ -85,10 +85,10 @@
     }
   },
   "dependencies": {
-    "@ctrl/tinycolor": "catalog:",
+    "@ctrl/tinycolor": "^4.3.2",
     "@tanstack/vue-store": "catalog:",
     "@vue/shared": "catalog:",
-    "clsx": "catalog:",
+    "clsx": "^2.1.1",
     "dayjs": "catalog:",
     "defu": "catalog:",
     "es-toolkit": "catalog:",

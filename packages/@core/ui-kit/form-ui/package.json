@@ -48,7 +48,7 @@
     "@vee-validate/zod": "catalog:",
     "@vueuse/core": "catalog:",
     "vee-validate": "catalog:",
-    "vue": "catalog:",
+    "vue": "^3.5.47",
     "zod": "catalog:",
     "zod-defaults": "catalog:"
   },

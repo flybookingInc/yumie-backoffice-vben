@@ -33,6 +33,6 @@
     "@vben/vite-config": "workspace:*",
     "@vite-pwa/vitepress": "catalog:",
     "vitepress": "catalog:",
-    "vue": "catalog:"
+    "vue": "^3.5.47"
   }
 }

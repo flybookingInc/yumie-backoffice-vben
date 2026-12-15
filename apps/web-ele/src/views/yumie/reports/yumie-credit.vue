@@ -525,7 +525,7 @@ onBeforeUnmount(() => {
                 v-if="row.orderId"
                 link
                 type="primary"
-                @click="openOrder(row)"
+                @click="openOrder(row as CreditReportRow)"
               >
                 {{ row.orderNumber || row.orderId }}
               </ElButton>

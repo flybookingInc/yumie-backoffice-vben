@@ -94,7 +94,7 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "vue": "catalog:",
+    "vue": "^3.5.47",
     "vue-tsc": "catalog:"
   },
   "engines": {

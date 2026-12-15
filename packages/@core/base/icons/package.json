@@ -37,6 +37,6 @@
   "dependencies": {
     "@iconify/vue": "catalog:",
     "lucide-vue-next": "catalog:",
-    "vue": "catalog:"
+    "vue": "^3.5.47"
   }
 }
