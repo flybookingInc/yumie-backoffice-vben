@@ -7,6 +7,7 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 ### Changed
 
 - 相依套件更新（不換大版本）：Vue 3.5.47、Element Plus 2.14.9、vxe-table 4.24、vue-router 5.7、Firebase、axios、vue-i18n 等升到同大版本的最新版，並補上安全修補（firebase 內的 undici、grpc-js 等）。套件漏洞從 270 個（6 個 critical）降到 46 個（0 個 critical）；剩下的多在開發工具，或要換大版本才修得掉。畫面和操作都沒有改。
+- 大版本更新：Firebase 10 → 13（登入、讀取訂單與房況資料用的套件），以及測試和檢查用的開發工具（vitest 5、stylelint 18、oxfmt 等）。畫面和操作都沒有改。漏洞再降到 40 個（0 個 critical）。
 - 配合新版 Vue 的型別檢查，修正幾個元件的預設值寫法（摺疊區塊、偏好設定側邊欄按鈕）；陣列和物件預設值改成每個元件各自一份，不再共用。
 
 ## [2026-12-15] (2)
