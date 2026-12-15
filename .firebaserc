@@ -7,7 +7,16 @@
   "targets": {
     "yumie-8e60e": {
       "hosting": {
-        "backoffice": ["yumie-backoffice"]
+        "backoffice": [
+          "yumie-backoffice"
+        ]
+      }
+    },
+    "yumie-test": {
+      "hosting": {
+        "backoffice": [
+          "yumie-test"
+        ]
       }
     }
   }
