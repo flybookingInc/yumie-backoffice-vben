@@ -63,7 +63,7 @@ async function main() {
     `\n→ firebase deploy --only hosting:${HOSTING_TARGET} --project=${PROJECT}`,
   );
   execSync(
-    `npx firebase deploy --only hosting:${HOSTING_TARGET} --project=${PROJECT}`,
+    `node scripts/firebase-deployer.mjs deploy --only hosting:${HOSTING_TARGET} --project=${PROJECT}`,
     {
       stdio: 'inherit',
     },

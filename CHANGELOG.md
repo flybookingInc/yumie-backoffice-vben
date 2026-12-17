@@ -4,6 +4,10 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 
 ## [Unreleased]
 
+### Changed
+
+- 部署改用發版服務帳號（`scripts/firebase-deployer.mjs`）：正式站 `release-deployer@yumie-8e60e`、測試站 `release-deployer@yumie-test`，不再靠會過期的個人 `firebase login`。金鑰在 `C:\codesign\gcp-deployers\<專案>-release-deployer.json`（不在 repo，可用 `FIREBASE_DEPLOYER_KEY` 指定）；要改用個人登入就設 `FIREBASE_DEPLOYER=personal`。
+
 ## [2026-12-16]
 
 ### Changed

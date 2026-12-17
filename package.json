@@ -32,7 +32,7 @@
     "build:docs": "pnpm run build --filter=@vben/docs",
     "build:ele": "pnpm run build --filter=@vben/web-ele",
     "build:ele:staging": "pnpm -F @vben/web-ele run build:staging",
-    "deploy:ele:staging": "pnpm build:ele:staging && npx firebase deploy --only hosting --project=staging",
+    "deploy:ele:staging": "pnpm build:ele:staging && node scripts/firebase-deployer.mjs deploy --only hosting --project=staging",
     "deploy:ele:prod": "node ./scripts/deploy-prod-hosting.mjs",
     "deploy:prod": "pnpm run deploy:ele:prod",
     "changeset": "pnpm exec changeset",
