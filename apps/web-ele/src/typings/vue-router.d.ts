@@ -7,5 +7,7 @@ import 'vue-router';
 declare module 'vue-router' {
   interface RouteMeta {
     requiresLoyalty?: boolean;
+    /** 搭配 requiresLoyalty：連 superAdmin 也要旅館開會員才能進 */
+    requiresLoyaltyStrict?: boolean;
   }
 }

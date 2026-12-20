@@ -52,7 +52,7 @@ function setupLoyaltyGuard(router: Router) {
   router.beforeEach((to) => {
     if (!to.meta.requiresLoyalty) return true;
     const isSuperAdmin = useUserStore().userInfo?.roles?.includes('superAdmin');
-    if (isSuperAdmin) return true;
+    if (isSuperAdmin && !to.meta.requiresLoyaltyStrict) return true;
     const meta = useHotelStore().currentHotelMeta;
     if (meta && meta.loyalty?.enabled !== true) {
       ElNotification({

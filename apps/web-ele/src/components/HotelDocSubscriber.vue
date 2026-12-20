@@ -50,9 +50,10 @@ watch(
   () => hotelStore.currentHotelMeta?.loyalty?.enabled,
   (enabled) => {
     if (enabled === true) return;
+    const routeMeta = router.currentRoute.value.meta;
+    if (!routeMeta.requiresLoyalty) return;
     const isSuperAdmin = userStore.userInfo?.roles?.includes('superAdmin');
-    if (isSuperAdmin) return;
-    if (!router.currentRoute.value.meta.requiresLoyalty) return;
+    if (isSuperAdmin && !routeMeta.requiresLoyaltyStrict) return;
     ElNotification({
       message: '此飯店未啟用會員功能',
       title: '已自動切換頁面',

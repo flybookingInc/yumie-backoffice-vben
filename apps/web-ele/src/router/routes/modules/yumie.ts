@@ -8,7 +8,7 @@ import type { RouteRecordRaw } from 'vue-router';
  * 訂單   /orders/{occupy, booking}
  * 房況   /rooms/{inventory, availability}
  * 加購   /extras
- * 數據   /reports/{sms, sms-billing, loyalty-promos}   [sms-billing, loyalty-promos → superAdmin]
+ * 數據   /reports/{sms, sms-billing, loyalty-promos}   [sms-billing → superAdmin；loyalty-promos → superAdmin＋旅館開會員]
  * 設定   /settings/{room-types, plans, hotel, membership-benefits, users, super-admin}
  *                                       [users, super-admin → superAdmin]
  *                                       [membership-benefits → requiresLoyalty]
@@ -136,6 +136,9 @@ const routes: RouteRecordRaw[] = [
         meta: {
           authority: ['superAdmin'],
           icon: 'lucide:gift',
+          // 只有開會員的旅館才顯示（連 superAdmin 也一樣，與後端選單一致）
+          requiresLoyalty: true,
+          requiresLoyaltyStrict: true,
           title: '新客活動成效',
         },
         name: 'ReportsLoyaltyPromos',
