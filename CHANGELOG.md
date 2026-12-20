@@ -4,6 +4,10 @@ Yumie 後台（yumie-backoffice）的使用者可見變更。最新的在最上�
 
 ## [Unreleased]
 
+### Added
+
+- 「數據 › 新客活動成效」（只有超級管理員）：看新客領點活動（例如 Dcard 新客送 100 元 Yumie 金）的成效。領取人數、有用點數的人、領點後到館的人與再回來的人、帶來的營收與折抵；活動點數用掉／還沒用／過期；各館領取與營收。資料來自 yumie-backend `/v2/loyalty-promos`。
+
 ### Changed
 
 - 部署改用發版服務帳號（`scripts/firebase-deployer.mjs`）：正式站 `release-deployer@yumie-8e60e`、測試站 `release-deployer@yumie-test`，不再靠會過期的個人 `firebase login`。金鑰在 `C:\codesign\gcp-deployers\<專案>-release-deployer.json`（不在 repo，可用 `FIREBASE_DEPLOYER_KEY` 指定）；要改用個人登入就設 `FIREBASE_DEPLOYER=personal`。

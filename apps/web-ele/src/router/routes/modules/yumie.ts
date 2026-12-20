@@ -8,7 +8,7 @@ import type { RouteRecordRaw } from 'vue-router';
  * 訂單   /orders/{occupy, booking}
  * 房況   /rooms/{inventory, availability}
  * 加購   /extras
- * 數據   /reports/{sms, sms-billing}   [sms-billing → superAdmin]
+ * 數據   /reports/{sms, sms-billing, loyalty-promos}   [sms-billing, loyalty-promos → superAdmin]
  * 設定   /settings/{room-types, plans, hotel, membership-benefits, users, super-admin}
  *                                       [users, super-admin → superAdmin]
  *                                       [membership-benefits → requiresLoyalty]
@@ -130,6 +130,16 @@ const routes: RouteRecordRaw[] = [
         },
         name: 'ReportsSmsBilling',
         path: '/reports/sms-billing',
+      },
+      {
+        component: () => import('#/views/yumie/reports/loyalty-promos.vue'),
+        meta: {
+          authority: ['superAdmin'],
+          icon: 'lucide:gift',
+          title: '新客活動成效',
+        },
+        name: 'ReportsLoyaltyPromos',
+        path: '/reports/loyalty-promos',
       },
       {
         component: () =>
