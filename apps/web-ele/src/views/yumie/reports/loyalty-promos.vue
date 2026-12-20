@@ -190,10 +190,8 @@ watch(selectedId, () => void loadReport());
           />
           <ElTableColumn label="營收（元）" width="140" align="right">
             <template #default="{ row }">
-{{
-              money(row.arrivedRevenue)
-            }}
-</template>
+              {{ money(row.arrivedRevenue) }}
+            </template>
           </ElTableColumn>
         </ElTable>
       </ElCard>
