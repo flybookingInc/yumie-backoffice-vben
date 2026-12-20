@@ -100,11 +100,15 @@ watch(selectedId, () => void loadReport());
         v-if="promos.length === 0 && !loading"
         description="還沒有任何活動"
       />
-      <div v-else-if="selected" class="flex flex-wrap items-center gap-2 text-sm">
+      <div
+        v-else-if="selected"
+        class="flex flex-wrap items-center gap-2 text-sm"
+      >
         <ElTag :type="selected.active ? 'success' : 'info'">
           {{ selected.active ? '進行中' : '已停止' }}
         </ElTag>
-        <span>送 {{ selected.points }} 元 Yumie 金，{{ selected.validityDays }} 天內有效</span>
+        <span>送 {{ selected.points }} 元 Yumie 金，{{ selected.validityDays }}
+          天內有效</span>
         <span>｜{{ promoPeriod(selected.startAt, selected.endAt) }}</span>
         <span v-if="selected.hotelIds.length > 0">
           ｜可領館別：{{ selected.hotelIds.map(hotelName).join('、') }}
@@ -128,15 +132,21 @@ watch(selectedId, () => void loadReport());
           </div>
         </ElCard>
         <ElCard>
-          <ElStatistic title="領點後到館的人" :value="report.arrivedClaimants" />
+          <ElStatistic
+            title="領點後到館的人"
+            :value="report.arrivedClaimants"
+          />
           <div class="mt-1 text-xs text-gray-500">
-            佔領取 {{ percent(report.arrivedClaimants, report.claimed) }}，再回來 {{ report.repeatClaimants }} 人
+            佔領取
+            {{ percent(report.arrivedClaimants, report.claimed) }}，再回來
+            {{ report.repeatClaimants }} 人
           </div>
         </ElCard>
         <ElCard>
           <ElStatistic title="帶來營收（元）" :value="report.arrivedRevenue" />
           <div class="mt-1 text-xs text-gray-500">
-            {{ report.arrivedOrders }} 張到館訂單，折抵 {{ money(report.redeemAmount) }} 元
+            {{ report.arrivedOrders }} 張到館訂單，折抵
+            {{ money(report.redeemAmount) }} 元
           </div>
         </ElCard>
       </div>
@@ -156,7 +166,8 @@ watch(selectedId, () => void loadReport());
           :title="`有 ${report.pointsUnknown} 人的點數紀錄暫時查不到，沒算進上面的點數。`"
         />
         <p class="mt-3 text-xs text-gray-500">
-          客人用 Yumie 金時，系統先扣最早到期的點數，活動點數通常最早到期，所以這裡的「已用掉」就是用在訂單上的活動點數。
+          客人用 Yumie
+          金時，系統先扣最早到期的點數，活動點數通常最早到期，所以這裡的「已用掉」就是用在訂單上的活動點數。
           領點後的訂單只算入住時間在領點之後、浮逸各館的訂單（取消的不算）。
         </p>
       </ElCard>
@@ -165,10 +176,24 @@ watch(selectedId, () => void loadReport());
         <template #header>各館</template>
         <ElTable :data="hotelRows" border row-key="hotelId">
           <ElTableColumn label="館別" prop="hotelName" min-width="140" />
-          <ElTableColumn label="在這館領取" prop="claimed" width="120" align="right" />
-          <ElTableColumn label="到館訂單" prop="arrivedOrders" width="120" align="right" />
+          <ElTableColumn
+            label="在這館領取"
+            prop="claimed"
+            width="120"
+            align="right"
+          />
+          <ElTableColumn
+            label="到館訂單"
+            prop="arrivedOrders"
+            width="120"
+            align="right"
+          />
           <ElTableColumn label="營收（元）" width="140" align="right">
-            <template #default="{ row }">{{ money(row.arrivedRevenue) }}</template>
+            <template #default="{ row }">
+{{
+              money(row.arrivedRevenue)
+            }}
+</template>
           </ElTableColumn>
         </ElTable>
       </ElCard>

@@ -28,14 +28,21 @@ export interface PromoHotelRow {
 /** 各館列：領取多的排前面，再依營收。 */
 export function buildHotelRows(report: LoyaltyPromoReport): PromoHotelRow[] {
   return Object.entries(report.byHotel)
-    .map(([hotelId, row]) => ({ ...row, hotelId, hotelName: hotelName(hotelId) }))
+    .map(([hotelId, row]) => ({
+      ...row,
+      hotelId,
+      hotelName: hotelName(hotelId),
+    }))
     .toSorted(
       (a, b) => b.claimed - a.claimed || b.arrivedRevenue - a.arrivedRevenue,
     );
 }
 
 /** 活動期間文字。 */
-export function promoPeriod(startAt: null | string, endAt: null | string): string {
+export function promoPeriod(
+  startAt: null | string,
+  endAt: null | string,
+): string {
   const fmt = (iso: string) =>
     new Date(iso).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
   if (!startAt && !endAt) return '不限期間';
