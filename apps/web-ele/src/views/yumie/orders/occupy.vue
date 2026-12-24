@@ -3,7 +3,6 @@ import type { ExtraBuyItem, Order } from '#/api/orders';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { useUserStore } from '@vben/stores';
 
 import { useDebounceFn } from '@vueuse/core';
 import {
@@ -46,7 +45,6 @@ interface OrderLoyaltyDisplayState {
 }
 
 const hotelStore = useHotelStore();
-const userStore = useUserStore();
 
 const rows = ref<Order[]>([]);
 const loading = ref(false);
@@ -63,13 +61,7 @@ const currentHotelId = computed(() => hotelStore.currentHotelId);
 const loyaltyEnabled = computed(
   () => hotelStore.currentHotelMeta?.loyalty?.enabled === true,
 );
-const isSuperAdmin = computed(
-  () => userStore.userInfo?.roles?.includes('superAdmin') === true,
-);
-const showLoyaltyColumns = computed(
-  () => loyaltyEnabled.value || isSuperAdmin.value,
-);
-const tableColumnCount = computed(() => (showLoyaltyColumns.value ? 11 : 8));
+const tableColumnCount = computed(() => (loyaltyEnabled.value ? 11 : 8));
 
 function canShowRefundCancel(row: Order): boolean {
   return isRefundCancelAvailable(row, refundCancelNow.value);
@@ -489,7 +481,8 @@ onBeforeUnmount(() => {
             </template>
           </ElTableColumn>
 
-          <template v-if="showLoyaltyColumns">
+          <!-- 會員欄位只看旅館有沒有開會員，超級管理員也一樣 -->
+          <template v-if="loyaltyEnabled">
             <ElTableColumn label="等級" width="80" align="center">
               <template #default="{ row }">
                 <span v-if="!isTimeGroupRow(row as TableRow)">
