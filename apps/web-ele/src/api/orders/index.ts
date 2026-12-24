@@ -35,6 +35,8 @@ export interface CreateAdminOrderInput {
 export interface CreateAdminOrderResult {
   check_in_time?: string;
   checkinDatetime?: string;
+  /** 貼給客人的統一訂房資訊（後端組好的文字，跟浮逸後台「新增休息」共用） */
+  guestMessage?: string;
   membershipBenefit?: {
     applied?: boolean;
     freeRestMinutes?: number;
@@ -44,8 +46,6 @@ export interface CreateAdminOrderResult {
   plan_name?: string;
   price?: number | string;
   qkNumber?: string;
-  /** 實際可休息分鐘數，已含會員加送 */
-  reservedMinutes?: number | string;
   statusCode: number;
   verifyNumber?: string;
 }

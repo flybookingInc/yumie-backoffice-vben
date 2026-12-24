@@ -31,8 +31,6 @@ import { plansApi } from '#/api/plans';
 import { useHotelStore } from '#/store/hotel';
 import { taipeiDateTime } from '#/utils/datetime';
 
-import { bookingInfoText } from './booking-info-text';
-
 defineOptions({ name: 'OrdersBookingPage' });
 
 const hotelStore = useHotelStore();
@@ -41,8 +39,6 @@ const plans = ref<Plan[]>([]);
 const plansLoading = ref(false);
 const saving = ref(false);
 const lastResult = ref<CreateAdminOrderResult | null>(null);
-/** 建單當下就組好：之後切換旅館也不會把別館的地址寫進去 */
-const lastInfoText = ref('');
 
 const formRef = ref<FormInstance>();
 
@@ -181,11 +177,9 @@ async function submit(): Promise<void> {
   const valid = await formRef.value?.validate().catch(() => false);
   if (!valid) return;
   saving.value = true;
-  const hotelMeta = currentHotelMeta.value;
   try {
     const result = await ordersApi.createByAdmin({ ...form });
     lastResult.value = result;
-    lastInfoText.value = bookingInfoText(result, hotelMeta);
     ElNotification({
       duration: 8000,
       message: `${result.plan_name ?? ''}｜預約號碼 ${result.qkNumber ?? '-'}`,
@@ -205,7 +199,7 @@ async function submit(): Promise<void> {
 
 async function copyInfo(): Promise<void> {
   try {
-    await navigator.clipboard.writeText(lastInfoText.value);
+    await navigator.clipboard.writeText(lastResult.value?.guestMessage ?? '');
     ElMessage.success('已複製，可以直接貼給客人');
   } catch {
     ElMessage.error('複製失敗，請選取下方文字手動複製');
@@ -351,7 +345,7 @@ watch(
           </ElAlert>
         </ElDescriptionsItem>
       </ElDescriptions>
-      <div class="mt-4 grid gap-2">
+      <div v-if="lastResult.guestMessage" class="mt-4 grid gap-2">
         <div>
           <ElButton type="primary" @click="copyInfo">複製訂房資訊</ElButton>
           <span style="margin-left: 8px; font-size: 13px; color: #888">
@@ -359,7 +353,7 @@ watch(
           </span>
         </div>
         <ElInput
-          :model-value="lastInfoText"
+          :model-value="lastResult.guestMessage"
           type="textarea"
           autosize
           readonly
