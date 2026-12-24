@@ -31,7 +31,7 @@ function text(value: unknown): string {
 /**
  * 代客預約成功後，客服貼給客人的統一訂房資訊。
  * 沒有資料的欄位整行不寫。最後一段用旅館設定的「預訂完成頁尾」，
- * 跟客人自己在 Yumie 訂房看到的一樣；「核銷碼」也沿用客人網站的叫法。
+ * 跟客人自己在 Yumie 訂房看到的一樣。核銷碼（verifyNumber）刻意不寫給客人。
  */
 export function bookingInfoText(
   order: CreateAdminOrderResult,
@@ -71,7 +71,6 @@ export function bookingInfoText(
   const price = Number(order.price);
   if (price > 0) add('金額', `NT$ ${price.toLocaleString('en-US')}`);
   add('預約號碼', order.qkNumber);
-  add('核銷碼', order.verifyNumber);
 
   const contact = [
     ['地址', text(hotel?.hotelAddress)],
