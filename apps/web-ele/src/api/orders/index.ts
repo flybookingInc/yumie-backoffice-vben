@@ -44,6 +44,8 @@ export interface CreateAdminOrderResult {
   plan_name?: string;
   price?: number | string;
   qkNumber?: string;
+  /** 實際可休息分鐘數，已含會員加送 */
+  reservedMinutes?: number | string;
   statusCode: number;
   verifyNumber?: string;
 }
