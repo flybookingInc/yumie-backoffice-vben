@@ -3,7 +3,6 @@ import type { ExtraBuyItem, Order } from '#/api/orders';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-
 import { useDebounceFn } from '@vueuse/core';
 import {
   ElButton,
@@ -579,7 +578,7 @@ onBeforeUnmount(() => {
           </ElTableColumn>
           <ElTableColumn label="狀態" width="240" align="center">
             <template #default="{ row }">
-              <template v-if="isTimeGroupRow(row as TableRow)"></template>
+              <template v-if="isTimeGroupRow(row as TableRow)" />
               <template v-else-if="(row as Order).status === 'Canceled'">
                 <ElTag type="info" size="small">取消</ElTag>
               </template>
