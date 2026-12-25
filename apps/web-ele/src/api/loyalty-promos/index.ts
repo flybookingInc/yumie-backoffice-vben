@@ -18,6 +18,16 @@ export interface LoyaltyPromoReport {
   arrivedOrders: number;
   arrivedRevenue: number;
   bookedClaimants: number;
+  /** 依廣告組（utm_content）分；舊後端沒有這欄。 */
+  byAdContent?: Record<
+    string,
+    {
+      arrivedOrders: number;
+      arrivedRevenue: number;
+      claimed: number;
+      usedClaimants: number;
+    }
+  >;
   byHotel: Record<
     string,
     { arrivedOrders: number; arrivedRevenue: number; claimed: number }
@@ -31,6 +41,12 @@ export interface LoyaltyPromoReport {
   pointsUnknown: number;
   pointsUsed: number;
   promoId: string;
+  /** 最近的領取（新到舊，最多 50 筆），不含客人資料。 */
+  recentClaims?: Array<{
+    adContent: string;
+    grantedAt: null | string;
+    hotelId: string;
+  }>;
   redeemAmount: number;
   repeatClaimants: number;
   usedClaimants: number;

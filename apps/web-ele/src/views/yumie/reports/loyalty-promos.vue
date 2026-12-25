@@ -20,7 +20,10 @@ import {
 import { loyaltyPromosApi } from '#/api/loyalty-promos';
 
 import {
+  adName,
+  buildAdRows,
   buildHotelRows,
+  claimTime,
   hotelName,
   percent,
   promoPeriod,
@@ -39,6 +42,8 @@ const selected = computed(
 const hotelRows = computed(() =>
   report.value ? buildHotelRows(report.value) : [],
 );
+const adRows = computed(() => (report.value ? buildAdRows(report.value) : []));
+const recentClaims = computed(() => report.value?.recentClaims ?? []);
 
 function money(n: number): string {
   return n.toLocaleString('zh-TW');
@@ -170,6 +175,61 @@ watch(selectedId, () => void loadReport());
           金時，系統先扣最早到期的點數，活動點數通常最早到期，所以這裡的「已用掉」就是用在訂單上的活動點數。
           領點後的訂單只算入住時間在領點之後、浮逸各館的訂單（取消的不算）。
         </p>
+      </ElCard>
+
+      <ElCard>
+        <template #header>來自哪組廣告</template>
+        <ElTable :data="adRows" border row-key="adContent">
+          <ElTableColumn label="廣告組" prop="adName" min-width="200" />
+          <ElTableColumn
+            label="領取"
+            prop="claimed"
+            width="100"
+            align="right"
+          />
+          <ElTableColumn
+            label="有用點數"
+            prop="usedClaimants"
+            width="110"
+            align="right"
+          />
+          <ElTableColumn
+            label="到館訂單"
+            prop="arrivedOrders"
+            width="110"
+            align="right"
+          />
+          <ElTableColumn label="營收（元）" width="130" align="right">
+            <template #default="{ row }">
+              {{ money(row.arrivedRevenue) }}
+            </template>
+          </ElTableColumn>
+        </ElTable>
+        <p class="mt-3 text-xs text-gray-500">
+          客人點廣告進來時，系統記下廣告連結上的廣告組（utm_content），領點時一起存。12/25
+          以前領的沒有這個紀錄。
+        </p>
+      </ElCard>
+
+      <ElCard v-if="recentClaims.length > 0">
+        <template #header>最近的領取</template>
+        <ElTable :data="recentClaims" border max-height="360">
+          <ElTableColumn label="領取時間" width="150">
+            <template #default="{ row }">
+              {{ claimTime(row.grantedAt) }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="館別" width="130">
+            <template #default="{ row }">
+              {{ hotelName(row.hotelId) }}
+            </template>
+          </ElTableColumn>
+          <ElTableColumn label="廣告組" min-width="200">
+            <template #default="{ row }">
+              {{ adName(row.adContent) }}
+            </template>
+          </ElTableColumn>
+        </ElTable>
       </ElCard>
 
       <ElCard>
